@@ -67,7 +67,7 @@ def index_card():
     if value is None:
         return ''
     card = json.loads((SNAPSHOT / 'index-card.json').read_text())
-    return f'''<section class="research-feature famous-feature" aria-labelledby="brilliant-study-title"><div><p class="eyebrow">NEW RESEARCH · AIMING FOR 2.7</p><h2 id="brilliant-study-title">{html.escape(card['title'])}</h2><p>{html.escape(card['description'])}</p><a class="button" href="brilliant-moves/">Read the comparison</a></div><a href="brilliant-moves/" class="feature-figure" aria-label="Explore the Brilliant-move study"><img src="brilliant-moves/figures/hero-opera.png" alt="The actual Opera Game position before Morphy’s queen sacrifice on b8." width="1280" height="720" fetchpriority="high"></a></section>'''
+    return f'''<section class="research-feature famous-feature" aria-labelledby="brilliant-study-title"><div><p class="eyebrow">IN THE APP FROM 2.7</p><h2 id="brilliant-study-title">{html.escape(card['title'])}</h2><p>{html.escape(card['description'])}</p><a class="button" href="brilliant-moves/">Read the comparison</a></div><a href="brilliant-moves/" class="feature-figure" aria-label="Explore the Brilliant-move study"><img src="brilliant-moves/figures/hero-opera.png" alt="The actual Opera Game position before Morphy’s queen sacrifice on b8." width="1280" height="720" fetchpriority="high"></a></section>'''
 
 
 def render(page):

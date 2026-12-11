@@ -1,19 +1,19 @@
 {
   "repository": "https://github.com/Dash1971/mobile-maia-research",
-  "commit": "6bcbba49fdeadbd28034593578336624dbcccf26",
+  "commit": "73de3ef273c301f1ee793ec75532477bbcf137de",
   "study": "studies/famous-brilliants-2026-11-28",
   "files": [
     {
       "source": "web/article-body.html",
       "target": "research-source/brilliant-study/article-body.html",
-      "bytes": 51585,
-      "sha256": "87794fa2c692f15cafe11f04b923dd344ad84760294a817f6f8d108e76be0d7f"
+      "bytes": 51539,
+      "sha256": "cf4b95f6ed22339d793832499cb5d331e6a3045060cf8fa9c07a1fcda6b78310"
     },
     {
       "source": "web/index-card.json",
       "target": "research-source/brilliant-study/index-card.json",
-      "bytes": 260,
-      "sha256": "49a5bfbb3c34125c990c7c4a64bea44e39284d6f7d39ca191f82b6b354646322"
+      "bytes": 265,
+      "sha256": "223505e42d0737ee6139a45ac372eeed73d451993d357110ccdac529a735011c"
     },
     {
       "source": "web/brilliant.css",

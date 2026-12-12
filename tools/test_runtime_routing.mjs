@@ -27,13 +27,16 @@ const context=vm.createContext({URL,Set,navigator,mobileMaiaNative:host});
 const route=new vm.SourceTextModule(await readFile(new URL('runtime-route.mjs',root),'utf8'),{context});await route.link(()=>{});await route.evaluate();
 const standard=new vm.SyntheticModule(['stockfishBytes'],function(){this.setExport('stockfishBytes',()=>{});},{context});await standard.link(()=>{});await standard.evaluate();
 const compat=new vm.SyntheticModule(['createCompatibility'],function(){this.setExport('createCompatibility',()=>({invoke:async(...args)=>{calls.push(['compat',...args]);return 'compat';}}));},{context});await compat.link(()=>{});await compat.evaluate();
+const scanner=new vm.SyntheticModule(['createScanner'],function(){this.setExport('createScanner',()=>({async prepareOffline(){calls.push(['scanner-offline']);},async cached(){return true;},async invoke(method){calls.push(['scanner',method]);return 'scanner';}}));},{context});await scanner.link(()=>{});await scanner.evaluate();
 const entry=new vm.SourceTextModule(await readFile(new URL('platform-entry.mjs',root),'utf8'),{context,
  initializeImportMeta:meta=>{meta.url='https://mobilemaia.org/play/native/platform-entry.mjs?v=hash';},
- importModuleDynamically:async url=>{imports.push(url);if(url.includes('runtime-route'))return route;if(url.includes('platform-compat'))return compat;if(url.includes('platform.mjs'))return standard;throw new Error(url);}});
+ importModuleDynamically:async url=>{imports.push(url);if(url.includes('runtime-route'))return route;if(url.includes('platform-compat'))return compat;if(url.includes('scanner-host'))return scanner;if(url.includes('platform.mjs'))return standard;throw new Error(url);}});
 await entry.link(()=>{});await entry.evaluate();
 assert.equal(await host.invoke('maia_chess/engine','prepare'),'standard');
 host.compiler='dart2js/CanvasKit';navigator.userAgent=android;
 for(const method of ['prepare','predict','release','prepareOffline','systemDiagnostics'])assert.equal(await host.invoke('maia_chess/engine',method),'standard');
+assert.equal(calls.filter(call=>call[0]==='scanner-offline').length,1);
+assert.equal(await host.invoke('maia_chess/engine','scanBoard',{}),'scanner');
 assert.ok(!imports.some(url=>url.includes('platform-compat')),'Android must not even load the compatibility adapter');
 navigator.userAgent=safari;
 assert.equal(await host.invoke('maia_chess/engine','prepare'),'compat');

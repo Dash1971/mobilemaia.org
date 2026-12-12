@@ -1,0 +1,29 @@
+[
+  {
+    "name": "screenshot.png",
+    "url": "https://raw.githubusercontent.com/Dash1971/open-board-scanner/5c2b9bea9788ba8b8daeb48d22b98c665c34f4ef/docs/integration/screenshot.png",
+    "bytes": 59438,
+    "sha256": "a7df95ea6d27d13bf84771eaf6c451458fa457aa2ff1901d11264f2010f6b408",
+    "placement": "8/1k6/4n2p/4P2P/N2P4/3R3P/3N4/2KR4",
+    "turns": 0,
+    "whiteAtBottom": true
+  },
+  {
+    "name": "book-photo.png",
+    "url": "https://raw.githubusercontent.com/Dash1971/open-board-scanner/5c2b9bea9788ba8b8daeb48d22b98c665c34f4ef/docs/integration/book-photo.png",
+    "bytes": 1027750,
+    "sha256": "d2266562db16af63f9e09d86372eaed8b9eb5ee3bc89c4e2b37ac2a1e06d2664",
+    "placement": "8/1k6/4n2p/4P2P/N2P4/3R3P/3N4/2KR4",
+    "turns": 0,
+    "whiteAtBottom": true
+  },
+  {
+    "name": "book-photo-sideways.png",
+    "url": "https://raw.githubusercontent.com/Dash1971/open-board-scanner/5c2b9bea9788ba8b8daeb48d22b98c665c34f4ef/docs/integration/book-photo-sideways.png",
+    "bytes": 1385891,
+    "sha256": "adf8aa7c4bfcc23d02031693fdc81f78cc7c6d39ee56f85e4542a1034fb00c9a",
+    "placement": "r3k3/2p1p1Br/pp6/3n1P1p/P4n2/5N1P/R2K2B1/4R3",
+    "turns": 3,
+    "whiteAtBottom": true
+  }
+]

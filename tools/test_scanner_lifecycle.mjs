@@ -1,0 +1,39 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import vm from 'node:vm';
+const pending=[],workers=[],revoked=[],stages=[],calls=[],inputs=[];let timer,hide,pickMode='select',next=0;
+class FakeWorker{
+ constructor(url){this.url=url;workers.push(this);}
+ postMessage(data,transfers){this.data=data;this.transfers=transfers;}
+ terminate(){this.terminated=true;}
+}
+const png=new Uint8Array(24),view=new DataView(png.buffer);view.setUint32(0,0x89504e47);view.setUint32(4,0x0d0a1a0a);view.setUint32(16,2);view.setUint32(20,2);
+const blob={size:24,async arrayBuffer(){return png.buffer;}};
+const URLClass=class extends URL {static createObjectURL(){return 'blob:test-'+(++next);}static revokeObjectURL(url){revoked.push(url);}};
+const config={models:{finder:{url:'finder'},reader:{url:'reader'}},runtime:{wasm:{url:'runtime'}}};let cacheComplete=false;
+const host={async invoke(...args){calls.push(args);},scanStage:value=>stages.push(value)};
+const context=vm.createContext({URL:URLClass,URLSearchParams,AbortController,Uint32Array,Uint8Array,DataView,Map,Worker:FakeWorker,
+ location:{search:'?qa=lifecycle&offlineqa=1'},crypto:{randomUUID:()=>String(++next)},fetch:async()=>({ok:true,json:async()=>config}),
+ caches:{async open(name){assert.equal(name,'mobile-maia-scanner-qa-lifecycle');return {async match(){return cacheComplete?{}:undefined;}};}},
+ addEventListener:(event,handler)=>{if(event==='pagehide')hide=handler;},setTimeout:callback=>{timer=callback;return 1;},clearTimeout:()=>{timer=null;},
+ document:{body:{append(input){inputs.push(input);}},createElement(){return {style:{},files:[blob],click(){queueMicrotask(()=>pickMode==='cancel'?this.oncancel():this.onchange());},remove(){this.removed=true;}};}}
+});
+const assets=new vm.SyntheticModule(['loadAsset','scannerAssets'],function(){this.setExport('loadAsset',async(asset)=>{pending.push(asset.url);});this.setExport('scannerAssets',c=>[c.models.finder,c.models.reader,c.runtime.wasm]);},{context});await assets.link(()=>{});await assets.evaluate();
+const images=new vm.SyntheticModule(['pixels','preparePhoto','dimensions','checkDimensions','MAX_BYTES'],function(){this.setExport('pixels',async(_,signal)=>{if(signal.aborted)throw new Error('scan_canceled');return {width:2,height:2,rgb:new Uint32Array(4)};});this.setExport('preparePhoto',async blob=>({blob,url:URLClass.createObjectURL(blob),image:{width:2,height:2,rgb:new Uint32Array(4)}}));this.setExport('dimensions',()=>[2,2]);this.setExport('checkDimensions',()=>{});this.setExport('MAX_BYTES',16*1024*1024);},{context});await images.link(()=>{});await images.evaluate();
+const module=new vm.SourceTextModule(await readFile(new URL('../site/play/native/scanner-host.mjs',import.meta.url),'utf8'),{context,initializeImportMeta(meta){meta.url='https://example.test/play/native/scanner-host.mjs?v=pinned';},importModuleDynamically:async url=>url.includes('scanner-assets')?assets:images});await module.link(()=>{});await module.evaluate();
+const scanner=module.namespace.createScanner(host),tick=()=>new Promise(ok=>setImmediate(ok));
+assert.equal(workers.length,0);assert.equal(pending.length,0,'No scanner models/runtime download on a visit');
+pickMode='cancel';assert.equal(await scanner.invoke('pickBoardScanImage',{camera:true}),null);assert.equal(inputs.at(-1).capture,'environment');assert.ok(inputs.at(-1).removed);
+pickMode='select';const path=await scanner.invoke('pickBoardScanImage',{camera:false});assert.equal(inputs.at(-1).capture,undefined);assert.ok(host.scannerPreview(path).startsWith('blob:'));
+const first=scanner.invoke('scanBoard',{path});await tick();const worker=workers.at(-1);assert.ok(worker.url.href.endsWith('?v=pinned'));assert.equal(calls[0][1],'release');assert.equal(worker.data.cacheName,'mobile-maia-scanner-qa-lifecycle');
+worker.onmessage({data:{type:'stage',value:'finding_board'}});assert.ok(stages.includes('finding_board'));
+worker.onmessage({data:{type:'result',result:{placement:'8/8/8/8/8/8/8/8',whiteAtBottom:true}}});assert.equal((await first).whiteAtBottom,true);assert.ok(worker.terminated);assert.equal(timer,null);
+await scanner.invoke('discardBoardScanImage',{path});assert.equal(host.scannerPreview(path),'');assert.equal(revoked.length,1);
+const secondPath=await scanner.invoke('pickBoardScanImage',{}),second=scanner.invoke('scanBoard',{path:secondPath});await tick();const old=workers.at(-1);
+await scanner.invoke('cancelBoardScan');await assert.rejects(second,/scan_canceled/);assert.ok(old.terminated);
+const third=scanner.invoke('scanBoard',{path:secondPath});await tick();old.onmessage({data:{type:'result',result:{placement:'stale'}}});const current=workers.at(-1);await scanner.invoke('cancelBoardScan',{path:'old-photo'});assert.ok(!current.terminated,'Stale route cancellation must not cancel another photo');current.onmessage({data:{type:'error',code:'scan_no_board'}});await assert.rejects(third,/scan_no_board/);
+const fourth=scanner.invoke('scanBoard',{path:secondPath});await tick();timer();await assert.rejects(fourth);assert.ok(workers.at(-1).terminated);
+assert.equal(await scanner.cached(),false);await scanner.prepareOffline();assert.deepEqual(pending,['finder','reader','runtime']);cacheComplete=true;assert.equal(await scanner.cached(),true);
+hide();assert.equal(host.scannerPreview(secondPath),'');assert.equal(revoked.length,2);
+console.log('PASS: lazy startup, camera/library/cancel, ephemeral previews, worker transfer/termination, real stages, retry/stale-result isolation, deadline, offline assets and page cleanup.');

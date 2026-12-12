@@ -1,0 +1,14 @@
+00:00 +0: loading /Users/da/Documents/ChatGPT/Mobile Maia/mobilemaia-site/.scratch/scanner/app/test/sessions_test.dart
+00:00 +0: test/sessions_test.dart: 2.5 files list without rewriting, then open with comments and variations intact after reload
+00:00 +1: test/sessions_test.dart: legacy previous checkpoints and archived backups remain recoverable
+00:00 +2: test/sessions_test.dart: future formats are retained and cannot be overwritten through save
+00:00 +3: test/sessions_test.dart: Recent pagination, filters and selection order use canonical history
+00:00 +4: test/sessions_test.dart: collection import is deduplicated, atomic, durable and keeps annotations
+00:00 +5: test/sessions_test.dart: 5M exports reimport as Maia games with their original player side
+00:00 +6: test/sessions_test.dart: an aborted import preserves every old game and commits none of the new games
+00:00 +7: test/sessions_test.dart: UTF-8 files, byte reads, append and temporary exports remain compatible
+00:00 +8: loading /Users/da/Documents/ChatGPT/Mobile Maia/mobilemaia-site/.scratch/scanner/app/test/scanner_flow_test.dart
+00:00 +8: test/scanner_flow_test.dart: native scan dialog updates editor pieces/orientation and preserves position metadata for analysis
+00:01 +9: test/scanner_flow_test.dart: Back cancels the browser job and late failures do not cover the editor
+00:01 +10: test/scanner_flow_test.dart: no-board failure keeps the native photo/error dialog until Close
+00:02 +11: All tests passed!

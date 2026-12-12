@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "nativeSource": "696ade1f61c58e228ad8d079f9174b59d740bf81",
+  "license": "AGPL-3.0-only",
+  "models": {
+    "finder": {
+      "url": "https://raw.githubusercontent.com/Dash1971/maia-chess-android/696ade1f61c58e228ad8d079f9174b59d740bf81/assets/board_scanner/boardfinder-v1-int8.onnx",
+      "bytes": 1428260,
+      "sha256": "92df98ca72bf8c9c67196a134188b3cc005681d35262724172ba61f705625f4f"
+    },
+    "reader": {
+      "url": "https://raw.githubusercontent.com/Dash1971/maia-chess-android/696ade1f61c58e228ad8d079f9174b59d740bf81/assets/board_scanner/boardnet-v7-int8.onnx",
+      "bytes": 2030975,
+      "sha256": "b33235d84673b3f35e75edf8a307a073926d57e971b46785cc4fd0435f55139d"
+    }
+  }
+}

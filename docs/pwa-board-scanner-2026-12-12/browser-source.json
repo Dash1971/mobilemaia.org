@@ -1,0 +1,71 @@
+{
+  "source": "696ade1f61c58e228ad8d079f9174b59d740bf81",
+  "sourceRepository": "Dash1971/maia-chess-android",
+  "browserDefaults": {
+    "humanTiming": true,
+    "preserveSavedPreferences": true
+  },
+  "browserLocalization": {
+    "languages": [
+      "de",
+      "en",
+      "es",
+      "fr",
+      "hi",
+      "ja",
+      "ko",
+      "pt",
+      "ru",
+      "zh"
+    ],
+    "catalogSha256": "e3316845c4d12f454523dfda59307c278fb2699b7859abfa1df8f418e23f5c3b"
+  },
+  "browserStorage": {
+    "engine": "IndexedDB",
+    "preserveLegacyFiles": true,
+    "exclusiveProfileLock": true
+  },
+  "deferredFeatures": [
+    "electronic-boards"
+  ],
+  "browserScanner": {
+    "models": "boardfinder-v1-int8 + boardnet-v7-int8",
+    "storage": "ephemeral photo tokens; verified offline model cache",
+    "maximumDecodedPixels": 24000000,
+    "maximumSide": 1288
+  },
+  "modifiedPlatformBoundaries": [
+    "lib/main.dart",
+    "lib/src/app_appearance.dart",
+    "lib/src/board_scan.dart",
+    "lib/src/diagnostics.dart",
+    "lib/src/game_controller.dart",
+    "lib/src/game_controller_commands.dart",
+    "lib/src/offline_rules.dart",
+    "lib/src/pgn_files.dart",
+    "lib/src/play.dart",
+    "lib/src/session_repository.dart"
+  ],
+  "unchangedDartFiles": 78,
+  "unchangedUiAndLogic": {
+    "lib/src/board_editor.dart": "a7c390f214364ad35b37136292295091a1b0da4118efb120c7d9aca05acf2553",
+    "lib/src/analysis_board.dart": "4205d34f2f428d4302fbb0a9f8a3c3155edbe2715909a0cc2e768ab6ed8bf53c",
+    "lib/src/board_preferences.dart": "3498405fbb397773fca96bee1c5a43dfc35fe6e04df3e3982183e738c0892dba",
+    "lib/src/board_styles.dart": "bc2090bc295b05d335144ef021c023498c7b0d98eb94ce2841b1c8ca36ce405e",
+    "lib/src/review.dart": "2472dd5e771b3143bce2b651c2d7ff997f3cf5f1dda7539abd29f8f418538a2d",
+    "lib/src/settings_widgets.dart": "a5e68d1374505b6602d3f1020bdc669442beccf89cace21830e40130c38a4d1b",
+    "lib/src/maia.dart": "3a0929fba1319002b7e9312553412b63afeef145398b576a4ae8aa77a6038ad9",
+    "lib/src/maia_play_settings.dart": "e8d5257f0f29826a2ea39fa074f7c08f183260507ead9adab182094aa74fb261",
+    "lib/l10n/app_localizations_fr.dart": "8f452ab9c58194cafeadc3a39d29617d66a6c0e2021ded27a641a5310f5f23dc",
+    "lib/l10n/app_localizations.dart": "e0e424eba79f2fd62cbbddc1677482a75041341bc62bf9c882c2db26da0c6ad9",
+    "lib/l10n/app_localizations_ko.dart": "62af5a6f6df54721f8bfa0f495874f76b70dc50b019eab793cafb0b365cb828f",
+    "lib/l10n/app_localizations_hi.dart": "61831ad7b86c05494708e2d94bc5d9806075caa3997ee2ad456285ee08378b27",
+    "lib/l10n/app_localizations_es.dart": "97f1971ee9789fc99e5663f64b28c5520ea3b72311e04aa6ef3473d445d81510",
+    "lib/l10n/app_localizations_zh.dart": "92d47d4921be55bf35a567115c20632e8e6e72e11c571548249aec11eb55433a",
+    "lib/l10n/app_localizations_ja.dart": "945a997326e650dae0527c663ecc2c62af4e2ef04201885e513502c1b3516d35",
+    "lib/l10n/app_localizations_ru.dart": "efbd00bb1baa4764646d3f1a507feaabe88d490cd96a8ff86c169b5de4ed5617",
+    "lib/l10n/app_localizations_de.dart": "42bde8f22e4c21d5067093a3baba53e4e566f7c1035067c2f06dc5ee14a1b9e0",
+    "lib/l10n/app_localizations_pt.dart": "5f1bc98ed046af4e936ee0d3dab5d5ae18b50f788ec82117478a062da79fc2be",
+    "lib/l10n/app_localizations_en.dart": "1d6b93f5dde5f82ce9b6d6a5837c6c0b6d2b6702f12fb51788bd92755bfe6e42"
+  }
+}

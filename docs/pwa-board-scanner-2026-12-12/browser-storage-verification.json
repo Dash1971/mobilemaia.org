@@ -1,0 +1,12 @@
+{
+  "result": "PASS",
+  "browser": "headless Chrome",
+  "checks": [
+    "real IndexedDB atomic import/abort/reload",
+    "unchanged legacy file values",
+    "exclusive profile lock",
+    "fresh mirror after lock handoff",
+    "closed connections allow QA deletion"
+  ],
+  "normalProfileTouched": false
+}

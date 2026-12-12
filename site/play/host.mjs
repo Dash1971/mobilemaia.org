@@ -27,6 +27,7 @@ if(qa){
       await new Promise((resolve,reject)=>{const r=indexedDB.deleteDatabase('mobile-maia-app-qa-'+qa);r.onsuccess=resolve;r.onerror=()=>reject(r.error);r.onblocked=()=>reject(new Error('Test database is still open'));});
       for(const key of Object.keys(localStorage))if(key.startsWith('mobileMaiaQa.'+qa+'.')||key.startsWith('flutter.mobileMaiaQa.'+qa+'.'))localStorage.removeItem(key);
       await caches.delete('mobile-maia-engine-qa-'+qa);
+      await caches.delete('mobile-maia-scanner-qa-'+qa);
       if(location.hostname==='127.0.0.1'&&location.port==='8773'){
         for(const r of await navigator.serviceWorker.getRegistrations())if(r.scope===new URL('./',location.href).href)await r.unregister();
         for(const name of await caches.keys())if(name.startsWith('mobile-maia-shell-') || name==='mobile-maia-fonts-v1')await caches.delete(name);

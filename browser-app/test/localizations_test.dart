@@ -52,6 +52,7 @@ void main() {
     const phases = [
       'Saving the app…', 'Saving Stockfish…', 'Ready for offline play and analysis.',
       'Maia is ready.', 'Initializing Maia…', 'Downloading and checking Maia and its runtime…',
+      'Saving board scanner…',
     ];
     for (final language in ['de', 'es', 'fr', 'hi', 'ja', 'ko', 'pt', 'ru', 'zh']) {
       late BrowserStrings strings;

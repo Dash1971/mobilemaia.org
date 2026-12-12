@@ -13,7 +13,7 @@ KEYS = set('''installAndOffline installTitle installHelp ok preparingOffline
 offlineReady shellReady savePrompt installed standaloneHelp offlinePlay
 checkOfflineFiles saveOffline downloadHelp updateReady offlineError technicalDetails
 systemColorsUnavailable savingApp savingStockfish maiaReady initializingMaia
-downloadingMaia storageAnotherWindow storageUnavailable'''.split())
+downloadingMaia savingScanner storageAnotherWindow storageUnavailable'''.split())
 
 
 def catalogs():
@@ -66,6 +66,7 @@ GETTERS
   String phase(String? value) => switch (value) {
     'Saving the app…' => savingApp,
     'Saving Stockfish…' => savingStockfish,
+    'Saving board scanner…' => savingScanner,
     'Ready for offline play and analysis.' => offlineReady,
     'Maia is ready.' => maiaReady,
     'Initializing Maia…' => initializingMaia,

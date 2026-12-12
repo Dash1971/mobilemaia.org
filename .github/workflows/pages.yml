@@ -35,7 +35,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: Dash1971/maia-chess-android
-          ref: aeea49817c34f48397e910894414c1d8b0352124
+          ref: 696ade1f61c58e228ad8d079f9174b59d740bf81
           path: .scratch/app-source
           lfs: false
       - name: Install the app's pinned Flutter SDK

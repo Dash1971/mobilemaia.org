@@ -22,7 +22,9 @@
     "savingStockfish": "Saving Stockfish…",
     "maiaReady": "Maia is ready.",
     "initializingMaia": "Initializing Maia…",
-    "downloadingMaia": "Downloading and checking Maia and its runtime…"
+    "downloadingMaia": "Downloading and checking Maia and its runtime…",
+    "storageAnotherWindow": "Mobile Maia is open in another window. Close that window, then retry here. This protects your saved games.",
+    "storageUnavailable": "Browser storage could not be opened. Check that storage is allowed and there is free space, then retry. Your existing games have not been cleared."
   },
   "ja": {
     "installAndOffline": "インストールとオフライン利用",
@@ -47,7 +49,9 @@
     "savingStockfish": "Stockfishを保存中…",
     "maiaReady": "Maiaの準備ができました。",
     "initializingMaia": "Maiaを初期化中…",
-    "downloadingMaia": "Maiaとランタイムをダウンロード・検証中…"
+    "downloadingMaia": "Maiaとランタイムをダウンロード・検証中…",
+    "storageAnotherWindow": "Mobile Maiaは別のウィンドウで開いています。保存済みの棋譜を保護するため、そのウィンドウを閉じてから、こちらで再試行してください。",
+    "storageUnavailable": "ブラウザーの保存領域を開けませんでした。保存が許可されていることと空き容量を確認して、再試行してください。既存の棋譜は消去していません。"
   },
   "de": {
     "installAndOffline": "Installation und Offline-Nutzung",
@@ -72,7 +76,9 @@
     "savingStockfish": "Stockfish wird gespeichert…",
     "maiaReady": "Maia ist bereit.",
     "initializingMaia": "Maia wird initialisiert…",
-    "downloadingMaia": "Maia und die Laufzeit werden heruntergeladen und geprüft…"
+    "downloadingMaia": "Maia und die Laufzeit werden heruntergeladen und geprüft…",
+    "storageAnotherWindow": "Mobile Maia ist in einem anderen Fenster geöffnet. Schließe es und versuche es hier erneut. So bleiben deine gespeicherten Partien geschützt.",
+    "storageUnavailable": "Der Browserspeicher konnte nicht geöffnet werden. Prüfe die Speicherberechtigung und den freien Platz und versuche es erneut. Deine bisherigen Partien wurden nicht gelöscht."
   },
   "es": {
     "installAndOffline": "Instalación y uso sin conexión",
@@ -97,7 +103,9 @@
     "savingStockfish": "Guardando Stockfish…",
     "maiaReady": "Maia está lista.",
     "initializingMaia": "Inicializando Maia…",
-    "downloadingMaia": "Descargando y comprobando Maia y su entorno de ejecución…"
+    "downloadingMaia": "Descargando y comprobando Maia y su entorno de ejecución…",
+    "storageAnotherWindow": "Mobile Maia está abierto en otra ventana. Ciérrala y vuelve a intentarlo aquí para proteger tus partidas guardadas.",
+    "storageUnavailable": "No se pudo abrir el almacenamiento del navegador. Comprueba que esté permitido y haya espacio libre, y vuelve a intentarlo. Tus partidas existentes no se han borrado."
   },
   "fr": {
     "installAndOffline": "Installation et utilisation hors ligne",
@@ -122,7 +130,9 @@
     "savingStockfish": "Enregistrement de Stockfish…",
     "maiaReady": "Maia est prêt.",
     "initializingMaia": "Initialisation de Maia…",
-    "downloadingMaia": "Téléchargement et vérification de Maia et de son environnement d’exécution…"
+    "downloadingMaia": "Téléchargement et vérification de Maia et de son environnement d’exécution…",
+    "storageAnotherWindow": "Mobile Maia est ouvert dans une autre fenêtre. Fermez-la puis réessayez ici pour protéger vos parties enregistrées.",
+    "storageUnavailable": "Impossible d’ouvrir le stockage du navigateur. Vérifiez qu’il est autorisé et qu’il reste de la place, puis réessayez. Vos parties existantes n’ont pas été effacées."
   },
   "hi": {
     "installAndOffline": "इंस्टॉल और ऑफ़लाइन उपयोग",
@@ -147,7 +157,9 @@
     "savingStockfish": "Stockfish सहेजा जा रहा है…",
     "maiaReady": "Maia तैयार है।",
     "initializingMaia": "Maia शुरू किया जा रहा है…",
-    "downloadingMaia": "Maia और उसका रनटाइम डाउनलोड और जाँचे जा रहे हैं…"
+    "downloadingMaia": "Maia और उसका रनटाइम डाउनलोड और जाँचे जा रहे हैं…",
+    "storageAnotherWindow": "Mobile Maia दूसरी विंडो में खुला है। सहेजी गई बाज़ियों को सुरक्षित रखने के लिए उसे बंद करें, फिर यहाँ दोबारा प्रयास करें।",
+    "storageUnavailable": "ब्राउज़र का स्टोरेज नहीं खुल सका। जाँचें कि स्टोरेज की अनुमति है और खाली जगह है, फिर दोबारा प्रयास करें। आपकी मौजूदा बाज़ियाँ मिटाई नहीं गई हैं।"
   },
   "ko": {
     "installAndOffline": "설치 및 오프라인 사용",
@@ -172,7 +184,9 @@
     "savingStockfish": "Stockfish 저장 중…",
     "maiaReady": "Maia가 준비되었습니다.",
     "initializingMaia": "Maia 초기화 중…",
-    "downloadingMaia": "Maia와 런타임을 다운로드하고 확인하는 중…"
+    "downloadingMaia": "Maia와 런타임을 다운로드하고 확인하는 중…",
+    "storageAnotherWindow": "Mobile Maia가 다른 창에 열려 있습니다. 저장된 대국을 보호하기 위해 해당 창을 닫은 뒤 여기서 다시 시도하세요.",
+    "storageUnavailable": "브라우저 저장소를 열 수 없습니다. 저장소 사용이 허용되고 여유 공간이 있는지 확인한 뒤 다시 시도하세요. 기존 대국은 삭제되지 않았습니다."
   },
   "pt": {
     "installAndOffline": "Instalação e uso offline",
@@ -197,7 +211,9 @@
     "savingStockfish": "Salvando Stockfish…",
     "maiaReady": "Maia está pronto.",
     "initializingMaia": "Inicializando Maia…",
-    "downloadingMaia": "Baixando e verificando Maia e seu ambiente de execução…"
+    "downloadingMaia": "Baixando e verificando Maia e seu ambiente de execução…",
+    "storageAnotherWindow": "O Mobile Maia está aberto em outra janela. Feche-a e tente novamente aqui para proteger suas partidas salvas.",
+    "storageUnavailable": "Não foi possível abrir o armazenamento do navegador. Verifique se ele está permitido e se há espaço livre e tente novamente. Suas partidas existentes não foram apagadas."
   },
   "ru": {
     "installAndOffline": "Установка и работа без интернета",
@@ -222,7 +238,9 @@
     "savingStockfish": "Сохранение Stockfish…",
     "maiaReady": "Maia готова.",
     "initializingMaia": "Инициализация Maia…",
-    "downloadingMaia": "Загрузка и проверка Maia и среды выполнения…"
+    "downloadingMaia": "Загрузка и проверка Maia и среды выполнения…",
+    "storageAnotherWindow": "Mobile Maia открыта в другом окне. Закройте его и повторите попытку здесь, чтобы защитить сохранённые партии.",
+    "storageUnavailable": "Не удалось открыть хранилище браузера. Проверьте разрешение на хранение и свободное место и повторите попытку. Ваши существующие партии не удалены."
   },
   "zh": {
     "installAndOffline": "安装与离线使用",
@@ -247,6 +265,8 @@
     "savingStockfish": "正在保存 Stockfish…",
     "maiaReady": "Maia 已就绪。",
     "initializingMaia": "正在初始化 Maia…",
-    "downloadingMaia": "正在下载并校验 Maia 及其运行时…"
+    "downloadingMaia": "正在下载并校验 Maia 及其运行时…",
+    "storageAnotherWindow": "Mobile Maia 已在另一个窗口中打开。请关闭该窗口后在此重试，以保护已保存的对局。",
+    "storageUnavailable": "无法打开浏览器存储。请确认已允许存储并有足够空间，然后重试。现有对局未被清除。"
   }
 }

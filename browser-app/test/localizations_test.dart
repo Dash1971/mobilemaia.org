@@ -2,7 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import '../lib/browser/strings.dart';
+import 'package:maia_chess/browser/strings.dart';
 
 void main() {
   Widget localized(Locale locale, WidgetBuilder builder) => MaterialApp(

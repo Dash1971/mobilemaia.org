@@ -142,8 +142,8 @@ Maintainers: [Web adaptation register and source-upgrade checklist](docs/WEB_ADA
 records every intentional browser difference and what must be reviewed when
 bringing new app features/UI across. Update it alongside adapter/source changes.
 
-`/play/` runs the actual Stable 2.5.0 Flutter application from source
-`aeea49817c34f48397e910894414c1d8b0352124`. Desktop presents it inside a phone;
+`/play/` runs the actual Stable 2.8.0 Flutter application from source
+`696ade1f61c58e228ad8d079f9174b59d740bf81`. Desktop presents it inside a phone;
 narrow screens fill the viewport. The app's board, drag/tap interactions, legal
 moves, highlights, premoves, clocks, settings, analysis engine rows, PGN/FEN/editor,
 Recent games and game review use canonical widgets and Dart logic. Browser
@@ -158,13 +158,13 @@ Android/Chromium and Flutter Wasm keep the existing 5M worker and source-verifie
 256 MiB shared-memory loader. Only the WebKit JavaScript fallback uses a separate
 model-scoped ORT build with no threads/shared memory and a 256 MiB binary ceiling.
 The earlier shared-memory cap alone did not resolve the reported iOS 16 crash.
-The model bytes and app UI/logic are unchanged. The 79M comparison keeps upstream.
-Compatibility initialization has parent-thread deadlines/cancellation and bounded
-diagnostic snapshots. See [isolation and verification](docs/maia-webkit-2026-10-29.md).
-`?model=79m` selects the existing full-model download experimentally; a model
-selection/download UI and reliable physical-phone 79M support remain future work.
+The 5M model bytes and app inference logic are unchanged. Compatibility
+initialization has parent-thread deadlines/cancellation and bounded diagnostic
+snapshots. See [isolation and verification](docs/maia-webkit-2026-10-29.md).
+The 79M browser download and `?model=79m` override remain disabled to protect
+Git LFS bandwidth. Board scanning is deferred; the manual board editor remains.
 
-Games and app data persist in IndexedDB; settings use localStorage. Verified
+Games and app data keep their existing IndexedDB store and file formats; settings keep their localStorage keys. The web edition does not need Android’s SQLite backend. Legacy game backups remain readable, and imports commit atomically. Close another open PWA window before editing the same games in the new version. Verified
 model/runtime downloads can be saved in the inference lab's named cache. Nothing
 is uploaded. The same Flutter app is built for DartWasm/SkWasm and JavaScript/
 CanvasKit. Flutter selects the JavaScript build when its Wasm build is unsupported
@@ -200,7 +200,8 @@ python3 tools/build_browser_app.py --source /path/to/maia-chess-android \
 python3 -m http.server 8080 --bind 127.0.0.1 --directory .scratch/browser-build/deploy
 ```
 
-The source checkout must contain the pinned app commit. The helper enforces the
+The source checkout must contain the pinned app commit. Chrome must be installed
+for the IndexedDB upgrade tests (`CHROME_EXECUTABLE` can select its executable). The helper enforces the
 app's disk preflight, exports only source/assets without the 79M model, applies
 guarded platform changes, and hashes canonical UI/logic files to reject changes.
 Android app repositories are strictly read-only; all transformations target the
@@ -210,12 +211,13 @@ Every compiled asset uses a content-addressed bundle path to prevent mixed old
 fonts/code after deployment. Flutter service-worker generation is disabled; the build generates our scoped
 service worker and its exact asset hashes instead.
 
-After locked Pub resolution, the helper verifies dartchess 0.13.1's source tree,
+After locked Pub resolution, the helper verifies dartchess 0.15.0's source tree,
 copies it into task scratch and redirects only that project's package config.
 The shared Pub cache stays untouched. Move generation is unchanged; split constant
 masks and a conditional SquareSet export select native int64 or paired uint32.
+The JS target preserves all 64 bits of the new Zobrist hashes with BigInt.
 Every build compares the compiled-JS rules with unmodified upstream VM rules and
-known perft counts via `tools/test_browser_chess.py` before compiling the app.
+known perft counts and position hashes via `tools/test_browser_chess.py` before compiling the app.
 
 Run `node --experimental-vm-modules tools/test_browser_runtime.mjs` for the raw
 inference boundary, queue/error/disposal checks and pinned Stockfish integrity;

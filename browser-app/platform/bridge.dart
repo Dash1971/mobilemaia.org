@@ -22,6 +22,7 @@ extension type BrowserFiles(JSObject _) implements JSObject {
   external void put(JSString key, JSString value);
   external void remove(JSString key);
   external JSArray<JSString> keys();
+  external JSPromise<JSAny?> batch(JSAny changes);
 }
 
 class BrowserMaiaChannel extends MethodChannel {

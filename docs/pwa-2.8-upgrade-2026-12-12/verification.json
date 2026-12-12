@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-12",
+  "scope": "website-only draft PR; no Android edits, merge or production deployment",
+  "source": "696ade1f61c58e228ad8d079f9174b59d740bf81",
+  "version": "2.8.0+87",
+  "flutter": "737ba8f885dc774b53b442759999a312c9461e4e",
+  "finalBundle": "b5a8f6a5e9c3236d",
+  "finalOfflineRelease": "5559f83076e35873c494",
+  "finalShellBytes": 40536011,
+  "shellBudgetBytes": 41943040,
+  "localWebsiteSource": "uncommitted PR worktree; CI records the final website commit",
+  "checks": {
+    "siteAndResearch": "PASS",
+    "inferenceAndPwaContracts": "PASS",
+    "flutterLocalizationAndScheduling": 5,
+    "browserRepositoryTests": 8,
+    "actualBrowserFileStore": "PASS",
+    "chess": "PASS",
+    "realModelRuntimeParity": "PASS",
+    "wasmReleaseBuild": "PASS",
+    "javascriptReleaseBuild": "PASS",
+    "finalPreparationFromFreshArchive": "PASS",
+    "assetLeakAndBudgets": "PASS"
+  },
+  "browser": {
+    "name": "Chrome 158 on macOS",
+    "desktop": true,
+    "phoneViewport": [
+      390,
+      844
+    ],
+    "defaultAndForcedJs": true,
+    "maiaReply": "1. e4 Nc6",
+    "recentReopen": true,
+    "japaneseSettings": true,
+    "manualEditorWithoutCamera": true,
+    "analysisEngines": [
+      "Stockfish 19 Lite",
+      "M1500 5M probabilities"
+    ],
+    "offline": "local HTTP server stopped and curl confirmed unreachable; both targets cold-launched; visible diagnostics show model/runtime sourced from cache",
+    "observedBundle": "f1dd840f3495a66c",
+    "finalChangeAfterBrowserRun": "5M PGN identity recognition, unreadable-record notice, source/UI guard, Dart formatting; repository tests and both release targets rerun",
+    "normalDataTouched": false,
+    "qaCleaned": true,
+    "viewportReset": true,
+    "previewClosed": true,
+    "serverStopped": true
+  },
+  "native": {
+    "repository": "Dash1971/maia-chess-android",
+    "access": "git archive/source reads only; no edits/commits/pushes/releases",
+    "companion": "none: browser-only adapters and source pin, no shared native tooling changed"
+  },
+  "limits": [
+    "No physical iOS/Android or installed-PWA lifecycle acceptance",
+    "Old cached clients do not implement the new profile lock",
+    "Large-library and long-review phone performance not measured"
+  ],
+  "cleanup": {
+    "pending": false,
+    "removed": [
+      "/Users/da/Documents/ChatGPT/Mobile Maia/mobilemaia-site/.scratch/pwa28"
+    ],
+    "freeBeforeBytes": 83336970240,
+    "freeAfterBytes": 84241760256,
+    "retained": "website source/history plus 23 KB compact verification; shared SDK/pub cache and native checkout untouched",
+    "processes": "task-owned preview stopped; temporary browser closed, QA IDB/cache/preferences cleared; temporary headless profiles closed/deleted"
+  }
+}

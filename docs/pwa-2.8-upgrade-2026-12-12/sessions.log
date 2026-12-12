@@ -1,0 +1,10 @@
+00:00 +0: loading /Users/da/Documents/ChatGPT/Mobile Maia/mobilemaia-site/.scratch/pwa28/full/app/test/sessions_test.dart
+00:00 +0: 2.5 files list without rewriting, then open with comments and variations intact after reload
+00:00 +1: legacy previous checkpoints and archived backups remain recoverable
+00:00 +2: future formats are retained and cannot be overwritten through save
+00:00 +3: Recent pagination, filters and selection order use canonical history
+00:00 +4: collection import is deduplicated, atomic, durable and keeps annotations
+00:00 +5: 5M exports reimport as Maia games with their original player side
+00:00 +6: an aborted import preserves every old game and commits none of the new games
+00:00 +7: UTF-8 files, byte reads, append and temporary exports remain compatible
+00:00 +8: All tests passed!

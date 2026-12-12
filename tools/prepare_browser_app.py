@@ -2,8 +2,9 @@
 """Prepare the actual pinned Flutter app with narrow browser platform adapters."""
 import argparse, hashlib, json, pathlib, shutil, subprocess, tarfile, io
 from prepare_browser_localizations import prepare_localizations
+from prepare_browser_sessions import prepare_sessions
 ROOT=pathlib.Path(__file__).resolve().parents[1]
-SOURCE='aeea49817c34f48397e910894414c1d8b0352124'
+SOURCE='696ade1f61c58e228ad8d079f9174b59d740bf81'
 PATHS=['lib','third_party/chessground','assets','pubspec.yaml','pubspec.lock','LICENSE','THIRD_PARTY_NOTICES.md','l10n.yaml','analysis_options.yaml']
 def prepare(source,output,flutter):
     if output.exists():
@@ -19,55 +20,56 @@ def prepare(source,output,flutter):
         path=output/name; text=path.read_text()
         if text.count(old)!=count: raise ValueError(f'{name}: expected {count} occurrences of {old!r}, got {text.count(old)}')
         path.write_text(text.replace(old,new))
-    patch('lib/main.dart',"import 'dart:io';","import 'browser/io.dart';\nimport 'browser/bridge.dart';\nimport 'browser/settings.dart';\nimport 'browser/strings.dart';")
-    patch('lib/main.dart',"import 'package:multistockfish/multistockfish.dart';","import 'browser/stockfish.dart';")
-    patch('lib/main.dart','        LicenseRegistry,','        LicenseRegistry,\n        TargetPlatform,')
-    patch('lib/main.dart','  WidgetsFlutterBinding.ensureInitialized();','  WidgetsFlutterBinding.ensureInitialized();\n  reportBrowserCompiler();\n  SharedPreferences.setPrefix(browserPreferencePrefix);')
-    patch('lib/main.dart',"const maiaEngineChannel = MethodChannel('maia_chess/engine');","final MethodChannel maiaEngineChannel = BrowserMaiaChannel();")
-    patch('lib/src/app_appearance.dart','  return ThemeData(\n','  return ThemeData(\n    platform: TargetPlatform.android,\n')
+    patch('lib/main.dart', "import 'dart:io';", "import 'browser/io.dart';\nimport 'browser/bridge.dart';\nimport 'browser/settings.dart';\nimport 'browser/strings.dart';\nimport 'browser/storage.dart';")
+    patch('lib/main.dart', "import 'dart:isolate';", "import 'browser/isolate.dart';")
+    patch('lib/main.dart', "import 'package:multistockfish/multistockfish.dart';", "import 'browser/stockfish.dart';")
+    patch('lib/main.dart', "import 'package:sound_effect/sound_effect.dart';", "import 'browser/sound_effect.dart';")
+    patch('lib/main.dart', "import 'package:image_picker/image_picker.dart';", '')
+    patch('lib/main.dart', '        LicenseRegistry,', '        LicenseRegistry,\n        TargetPlatform,')
+    patch('lib/main.dart', '  WidgetsFlutterBinding.ensureInitialized();', '  WidgetsFlutterBinding.ensureInitialized();\n  reportBrowserCompiler();\n  SharedPreferences.setPrefix(browserPreferencePrefix);')
+    patch('lib/main.dart', "const maiaEngineChannel = MethodChannel('maia_chess/engine');", 'final MethodChannel maiaEngineChannel = BrowserMaiaChannel();')
+    patch('lib/main.dart', '  runApp(MaiaChessApp(preferences: preferences));', """  try {
+    await initializeBrowserStorage();
+  } catch (error, stack) {
+    unawaited(AppDiagnostics.record('browser-storage-start', error, stack));
+    runApp(BrowserStorageError(language: preferences?.getString(appLanguagePreferenceKey), error: error));
+    return;
+  }
+  runApp(MaiaChessApp(preferences: preferences));""")
+    patch('lib/src/app_appearance.dart', '  return ThemeData(\n', '  return ThemeData(\n    platform: TargetPlatform.android,\n')
     patch('lib/src/app_appearance.dart', '  static Future<AppDynamicColors?> _readSystemColors() async {', '  static Future<AppDynamicColors?> _readSystemColors() async {\n    if (Platform.isBrowser) return null;')
-    patch('lib/src/app_appearance.dart', '              controller.dynamicColors == null\n                  ? strings.appearanceSystemColorsUnavailable', "              Platform.isBrowser\n                  ? BrowserStrings.of(context).systemColorsUnavailable(strings.appearanceSystemDefault)\n                  : controller.dynamicColors == null\n                  ? strings.appearanceSystemColorsUnavailable")
-    patch('lib/src/play.dart', '    if (_storageBlocked || _startingGame || !mounted) return;', "    if (_storageBlocked || _startingGame || !mounted) return;\n    if (Platform.isBrowser) unawaited(maiaEngineChannel.invokeMethod<void>('prepare').catchError((Object error, StackTrace stack) => AppDiagnostics.record('browser-maia-prepare', error, stack)));")
-    # Web default only: preserve an existing explicit humanTiming preference.
-    # Keep initial state, absent/invalid preference and Reset defaults aligned.
-    patch('lib/src/play.dart', '  bool _humanTiming = false;', '  bool _humanTiming = true;')
-    patch('lib/src/play.dart', "      'humanTiming',\n      fallback: false,", "      'humanTiming',\n      fallback: true,")
-    patch('lib/src/play.dart', '      _humanTiming = false;', '      _humanTiming = true;')
-    patch('lib/src/play.dart', '              if (AppLanguageSettings.maybeOf(context)\n', '              if (Platform.isBrowser) ...[const BrowserAppSettings(), const SizedBox(height: 8)],\n              if (AppLanguageSettings.maybeOf(context)\n')
-    patch('lib/src/sound_effect.dart',"static const _channel = MethodChannel('maia_chess/sound_effect');","static final MethodChannel _channel = BrowserMaiaChannel('maia_chess/sound_effect');")
-    patch('lib/src/active_session_store.dart','Platform.isAndroid || _testRepository != null','Platform.isBrowser || Platform.isAndroid || _testRepository != null')
-    patch('lib/src/diagnostics.dart',"    if (!Platform.isAndroid) return ['platform=${Platform.operatingSystem}'];",'''    if (Platform.isBrowser) {
+    patch('lib/src/app_appearance.dart', '            controller.dynamicColors == null\n                ? strings.appearanceSystemColorsUnavailable', '            Platform.isBrowser\n                ? BrowserStrings.of(context).systemColorsUnavailable(strings.appearanceSystemDefault)\n                : controller.dynamicColors == null\n                ? strings.appearanceSystemColorsUnavailable')
+    # Human timing now defaults to true upstream; the saved preference paths stay canonical.
+    patch('lib/src/play.dart', '    children: [\n      if (AppLanguageSettings.maybeOf(context) case final language?)', '    children: [\n      const BrowserAppSettings(),\n      if (AppLanguageSettings.maybeOf(context) case final language?)')
+    patch('lib/src/game_controller_commands.dart', '    if (_storageBlocked || _startingGame || _disposed) {\n      return;\n    }', "    if (_storageBlocked || _startingGame || _disposed) {\n      return;\n    }\n    if (Platform.isBrowser) unawaited(maiaEngineChannel.invokeMethod<void>('prepare').catchError((Object error, StackTrace stack) => AppDiagnostics.record('browser-maia-prepare', error, stack)));")
+    patch('lib/src/game_controller_commands.dart', "'Maia-3 79M ($elo)'", "'Maia-3 $browserModelName ($elo)'", 2)
+    patch('lib/src/diagnostics.dart', "    if (!Platform.isAndroid) return ['platform=${Platform.operatingSystem}'];", """    if (Platform.isBrowser) {
       final lines = ['platform=browser', 'model=$browserModelName', 'backend=onnx-web-wasm', 'storage=IndexedDB'];
-      try {
-        final runtime = await maiaEngineChannel.invokeMethod<Object?>('systemDiagnostics');
-        lines.add('browserRuntime=${jsonEncode(runtime)}');
-      } catch (error) { lines.add('browserRuntime=unavailable ($error)'); }
+      try { lines.add('browserRuntime=${jsonEncode(await maiaEngineChannel.invokeMethod<Object?>('systemDiagnostics'))}'); }
+      catch (error) { lines.add('browserRuntime=unavailable ($error)'); }
       return lines;
     }
-    if (!Platform.isAndroid) return ['platform=${Platform.operatingSystem}'];''')
-    patch('lib/src/play.dart',"            SwitchListTile(\n              key: const ValueKey('home-chessnut-toggle'),","            if (!Platform.isBrowser) SwitchListTile(\n              key: const ValueKey('home-chessnut-toggle'),")
-    patch('lib/src/play.dart',"              _settingsSection(\n                title: 'Chessnut',","              if (!Platform.isBrowser) _settingsSection(\n                title: 'Chessnut',")
-    patch('lib/src/play.dart',"'Maia-3 79M ($_elo)'","'Maia-3 $browserModelName ($_elo)'",2)
+    if (!Platform.isAndroid) return ['platform=${Platform.operatingSystem}'];""")
+    patch('lib/main.dart', "import 'package:sqflite/sqflite.dart' as sql;", '')
+    prepare_sessions(output)
+    # PGN round trips must recognize the web model as well as native exports.
+    patch('lib/src/session_repository.dart', r"r'^Maia-3 79M \(([0-9]{3,4})\)$'", r"r'^Maia-3 (?:5M|79M) \(([0-9]{3,4})\)$'", 2)
+    patch('lib/src/offline_rules.dart', 'int repetitionKey(dc.Position position)', 'Object repetitionKey(dc.Position position)')
+    # Preserve the canonical parser protocol without native Isolate.exit.
+    patch('lib/src/pgn_files.dart', 'Isolate.exit(port, ', 'port.send(', 2)
+    patch('lib/src/pgn_files.dart', "XFile(file.path, mimeType: 'application/x-chess-pgn')", "XFile.fromData(await file.readAsBytes(), mimeType: 'application/x-chess-pgn', name: file.uri.pathSegments.last)")
+    # Board scanning is explicitly deferred, including camera recovery and models.
+    (output/'lib/src/board_scan.dart').write_text((ROOT/'browser-app/platform/board_scan.part').read_text())
+    patch('lib/main.dart', '                recoverScannerOnStartup: true,', '                recoverScannerOnStartup: false,')
+    patch('lib/src/play.dart', '            final scan = action(', '            if (Platform.isBrowser) return drills;\n            final scan = action(')
+    patch('lib/src/board_editor.dart', "        IconButton(\n          key: const ValueKey('editor-camera'),", "        if (!Platform.isBrowser) IconButton(\n          key: const ValueKey('editor-camera'),")
+    # Eboard support remains outside browser scope; keep the underlying app logic.
+    patch('lib/src/play.dart', "      _settingsSection(\n        title: 'Chessnut',", "      if (!Platform.isBrowser) _settingsSection(\n        title: 'Chessnut',")
+    patch('lib/src/play.dart', "      IconButton(\n        key: const ValueKey('home-board-button'),", "      if (!Platform.isBrowser) IconButton(\n        key: const ValueKey('home-board-button'),")
     for path in (output/'lib/src').glob('*.dart'):
-        text=path.read_text().replace('Isolate.run(', 'runBrowserTask(').replace("'onnx-android'", "'onnx-web-wasm'")
-        path.write_text(text)
-    patch('lib/src/review_widgets.dart',"    final job = MoveClassificationJob._(ReceivePort());",'''    if (Platform.isBrowser) {
-      final job = MoveClassificationJob._(null);
-      job._started.complete();
-      unawaited(Future<void>(() {
-        if (!job._cancelled) {
-          try {
-            final cache = Map<String,int>.of(materialCache ?? const {});
-            final result = MoveClassifier.classify(scores:scores,positions:positions,uciMoves:uciMoves,requireReliableComparisons:requireReliableComparisons,materialCache:cache);
-            job._materialCache = Map.unmodifiable(cache);
-            job._result.complete(result);
-          } catch(error,stack) { if(!job._result.isCompleted) job._result.completeError(error,stack); }
-        }
-        job._finish();
-      }));
-      return job;
-    }
-    final job = MoveClassificationJob._(ReceivePort());''')
+        path.write_text(path.read_text().replace("'onnx-android'", "'onnx-web-wasm'"))
+    patch('pubspec.yaml', '    - assets/board_scanner/\n', '    - assets/board_scanner/LICENSE.txt\n    - assets/board_scanner/MODEL-LICENSE.md\n')
+    for model in (output/'assets/board_scanner').glob('*.onnx'): model.unlink()
     patch('pubspec.yaml','    - assets/models/maia3-79m.onnx\n','')
     (output/'assets/models/maia3-79m.onnx').unlink(missing_ok=True)
     fonts=flutter/'bin/cache/artifacts/material_fonts'
@@ -82,12 +84,12 @@ def prepare(source,output,flutter):
     web=output/'web';web.mkdir()
     (web/'index.html').write_text('''<!DOCTYPE html><html lang="en"><head><base href="$FLUTTER_BASE_HREF"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"><meta name="theme-color" content="#101610"><title>Mobile Maia</title><link rel="manifest" href="/play/manifest.webmanifest"><link rel="apple-touch-icon" href="/play/icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mobile Maia"><style>html,body{margin:0;width:100%;height:100%;background:#101610;color:#dce4d9;font-family:Roboto,Arial,sans-serif}</style></head><body><script type="module" src="../native/platform.mjs"></script></body></html>''')
     changed={name for name,digest in originals.items() if hashlib.sha256((output/name).read_bytes()).hexdigest()!=digest}
-    ui_files=['lib/src/analysis_board.dart','lib/src/board_editor.dart','lib/src/board_preferences.dart','lib/src/board_styles.dart','lib/src/review.dart','lib/src/settings_widgets.dart','lib/src/maia.dart','lib/src/maia_play_settings.dart']
+    ui_files=['lib/src/analysis_board.dart','lib/src/board_preferences.dart','lib/src/board_styles.dart','lib/src/review.dart','lib/src/settings_widgets.dart','lib/src/maia.dart','lib/src/maia_play_settings.dart']
     ui_files += [name for name in originals if name.startswith('lib/l10n/')]
     for name in ui_files:
         if name in changed: raise ValueError(f'Canonical UI/logic was modified: {name}')
 
-    (output/'browser-source.json').write_text(json.dumps({'source':SOURCE,'sourceRepository':'Dash1971/maia-chess-android','browserDefaults':{'humanTiming':True,'preserveSavedPreferences':True},'browserLocalization':browser_localization,'modifiedPlatformBoundaries':sorted(changed),'unchangedDartFiles':len(originals)-len(changed),'unchangedUiAndLogic':{name:originals[name] for name in ui_files}},indent=2)+'\n')
+    (output/'browser-source.json').write_text(json.dumps({'source':SOURCE,'sourceRepository':'Dash1971/maia-chess-android','browserDefaults':{'humanTiming':True,'preserveSavedPreferences':True},'browserLocalization':browser_localization,'browserStorage':{'engine':'IndexedDB','preserveLegacyFiles':True,'exclusiveProfileLock':True},'deferredFeatures':['board-scanning','electronic-boards'],'modifiedPlatformBoundaries':sorted(changed),'unchangedDartFiles':len(originals)-len(changed),'unchangedUiAndLogic':{name:originals[name] for name in ui_files}},indent=2)+'\n')
     print((output/'browser-source.json').read_text())
 if __name__=='__main__':
     args=argparse.ArgumentParser();args.add_argument('--source',required=True,type=pathlib.Path);args.add_argument('--output',required=True,type=pathlib.Path);args.add_argument('--flutter',required=True,type=pathlib.Path);a=args.parse_args();prepare(a.source.resolve(),a.output.resolve(),a.flutter.resolve())

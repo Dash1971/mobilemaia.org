@@ -22,7 +22,7 @@ def prepare_offline_shell(deploy, app, bundle):
     paths.update(lab/name for name in ['config.json','core.mjs','vendor/ort.wasm.min.mjs',
         'vendor/ort-wasm-simd-threaded.mjs','vendor/LICENSE','vendor/ThirdPartyNotices.txt'])
     paths.update(p for p in (app/'notices').rglob('*') if p.is_file())
-    paths.update([app/'index.html', app/'source.json'])
+    paths.update([app/'index.html', app/'source.json', app/'version.json'])
     paths.update(app.glob('flutter_bootstrap.*.js'))
     paths.update(p for p in (bundle/'assets').rglob('*') if p.is_file())
     paths.update(bundle/name for name in ['main.dart.wasm','main.dart.mjs','main.dart.js',
@@ -69,6 +69,7 @@ def assemble(web,deploy):
     index=index.replace('</head>',f'<meta name="mobile-maia-bootstrap" content="{name}"><meta name="mobile-maia-asset-base" content="bundle-{build}/"></head>')
     index=index.replace('../native/platform.mjs','../native/platform-entry.mjs?v='+runtime)
     (app/'index.html').write_text(index)
+    shutil.copyfile(bundle/'version.json',app/'version.json')
     host=deploy/'play/index.html'
     host_text=host.read_text().replace('__BROWSER_BUILD__',build)
     for name in ['host.mjs','host.css']:
@@ -111,6 +112,7 @@ def build(source,flutter,scratch):
     # upstream in isolated processes. Keep model/test files outside deploy/.
     node=shutil.which('node')
     if not node: raise ValueError('Node.js is required for browser verification.')
+    subprocess.run([node,str(ROOT/'tools/test_browser_storage.mjs'),'--scratch',str(scratch)],check=True)
     cpu_package,_=prepare_cpu(scratch)
     for mode in ['baseline','reject-upstream','bounded','compare']:
         subprocess.run([node,str(ROOT/'tools/test_maia_memory.mjs'),'--scratch',str(scratch),'--mode',mode],check=True)
@@ -123,10 +125,12 @@ def build(source,flutter,scratch):
     app=scratch/'app';prepare(source,app,flutter)
     subprocess.run(cmd+['pub','get','--enforce-lockfile'],cwd=app,env=env,check=True)
     (app/'test').mkdir(exist_ok=True)
-    shutil.copyfile(ROOT/'browser-app/test/localizations_test.dart', app/'test/browser_localizations_test.dart')
-    subprocess.run(cmd+['test','--no-pub','test/browser_localizations_test.dart'],cwd=app,env=env,check=True)
+    for test in (ROOT/'browser-app/test').glob('*_test.dart'):
+        shutil.copyfile(test,app/'test'/test.name)
+    subprocess.run(cmd+['test','--no-pub','test/localizations_test.dart','test/isolate_test.dart'],cwd=app,env=env,check=True)
     original_chess, browser_chess = prepare_chess(app)
     subprocess.run([sys.executable,str(ROOT/'tools/test_browser_chess.py'),'--app',str(app),'--original',str(original_chess),'--flutter',str(flutter)],env=env,check=True)
+    subprocess.run(cmd+['test','--no-pub','--platform','chrome','test/sessions_test.dart'],cwd=app,env=env,check=True)
     subprocess.run([sys.executable,str(source/'tool/build_workspace.py'),'preflight'],check=True)
     subprocess.run(cmd+['build','web','--wasm','--release','--no-pub','--target','lib/browser_entry.dart','--base-href','/play/app/','--no-web-resources-cdn','--source-maps','--pwa-strategy','none','--no-tree-shake-icons'],cwd=app,env=env,check=True)
     return assemble(app/'build/web',scratch/'deploy')

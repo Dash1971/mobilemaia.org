@@ -1,0 +1,178 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Browser storage methods inserted into the pinned SessionRepository class.
+// UI, schemas, tree conversion, history, import parsing and fingerprints remain
+// upstream. Existing IndexedDB virtual paths and envelopes remain authoritative.
+// @method readWrite
+  File _gameFile(String id) {
+    _checkId(id);
+    return File('${directory.path}/games/$id.json');
+  }
+
+  String? _browserSource(File file, {bool strict = false}) {
+    String? readable;
+    for (final suffix in ['', '.previous', '.pending']) {
+      final candidate = File('${file.path}$suffix');
+      if (!candidate.existsSync()) continue;
+      String source;
+      try { source = candidate.readAsStringSync(); }
+      on FormatException { continue; }
+      final (envelope, unsupported) = _tryDecode(source);
+      if (unsupported) {
+        _noteUnreadable([file.path]);
+        if (strict) throw const UnsupportedSessionFormatException('browser-save', 'newer');
+        return null;
+      }
+      if (suffix != '.pending' && envelope != null) readable ??= source;
+    }
+    if (readable == null && file.existsSync()) _noteUnreadable([file.path]);
+    return readable;
+  }
+
+  Future<Map<String, dynamic>?> _browserRead(File file) async {
+    final source = _browserSource(file);
+    return source == null ? null : _tryDecode(source).$1;
+  }
+
+  Future<void> _browserWrite(File file, String encoded) async {
+    final previous = _browserSource(file, strict: true);
+    await browserWriteFiles({
+      if (previous != null) '${file.path}.previous': previous,
+      file.path: encoded,
+      // A pending legacy write has been checked, but must never be replayed.
+      if (File('${file.path}.pending').existsSync()) '${file.path}.pending': null,
+    });
+  }
+
+  Future<Map<String, dynamic>?> _readRow(String id) async {
+    final file = _gameFile(id);
+    final envelope = await _browserRead(file);
+    if (envelope == null || envelope['id'] != id) {
+      if (file.existsSync()) _noteUnreadable(['game:$id']);
+      return null;
+    }
+    return envelope;
+  }
+
+  Future<void> _writeRow(Map<String, Object?> envelope, {bool checkSetup = true}) async {
+    envelope = _storedOnce(envelope);
+    validateSessionSchema(envelope['data'], checkSetup: checkSetup);
+    await _browserWrite(_gameFile(envelope['id'] as String), await _encode(envelope));
+  }
+// @method operations
+  // There is no native database beside the browser drill checkpoint.
+  Future<void> removeUnusedDatabase() async {}
+
+  Future<void> _deleteRows(Iterable<String> ids) async {
+    await browserWriteFiles({for (final id in ids)
+      for (final suffix in ['', '.previous', '.pending']) '${_gameFile(id).path}$suffix': null});
+  }
+
+  List<(String, String)> _browserRows() {
+    final folder = Directory('${directory.path}/games');
+    final paths = {for (final file in folder.listSync().whereType<File>())
+      if (RegExp(r'\.json(?:\.previous|\.pending)?$').hasMatch(file.path))
+        file.path.replaceFirst(RegExp(r'\.(previous|pending)$'), '')};
+    return [for (final path in paths)
+      if (_browserSource(File(path)) case final source?)
+        (Uri.file(path).pathSegments.last.replaceFirst(RegExp(r'\.json$'), ''), source)];
+  }
+
+  Future<List<RecentSession>> _browserRecent(RecentFilter filter) async {
+    final (saved, unreadable) = _recentFrom(_browserRows());
+    _noteUnreadable([for (final id in unreadable) 'game:$id']);
+    final active = _recentSession(await _readActive());
+    final games = [
+      for (final game in saved)
+        if (game.id != active?.id && filter.matches(game)) game,
+      if (active != null && filter.matches(active)) active,
+    ];
+    games.sort((a, b) => RecentCursor(_recentOrderOf(b.history), b.id)
+      .compareTo(RecentCursor(_recentOrderOf(a.history), a.id)));
+    return games;
+  }
+// @method import
+  Future<PgnImportResult> importCollection(
+    PgnCollection collection, {
+    void Function(PgnImportProgress)? onProgress,
+    bool Function()? isCanceled,
+    VoidCallback? onWriting,
+  }) => _serial(() async {
+    void checkCanceled() {
+      if (isCanceled?.call() ?? false) throw const PgnImportCanceled();
+    }
+    checkCanceled();
+    final now = DateTime.now().toUtc();
+    final live = await _readActive();
+    final port = ReceivePort();
+    final updates = port.listen((message) {
+      if (message is List<int>) onProgress?.call(PgnImportProgress(message[0], message[1]));
+    });
+    try {
+      final job = _ImportJob(collection, live == null ? null : jsonEncode(live),
+        'import-${now.microsecondsSinceEpoch}-${Random.secure().nextInt(1 << 30)}',
+        now, port.sendPort, 2 * collection.games.length + (live == null ? 0 : 1), 0);
+      final (liveKeys, incoming) = await _fingerprintImportOffMain(job);
+      final seen = {...liveKeys}..remove('');
+      for (final (_, source) in _browserRows()) {
+        final (fingerprint, original) = _rowFingerprints(source);
+        seen.addAll([fingerprint, original]);
+      }
+      final selected = <int>[];
+      for (var i = 0; i < incoming.length; i++) {
+        if (incoming[i] case final key? when seen.add(key)) selected.add(i);
+      }
+      checkCanceled();
+      final rows = await _importRowsOffMain(job, selected, incoming);
+      checkCanceled();
+      onWriting?.call();
+      // One IndexedDB transaction: an interrupted import writes all or none.
+      await browserWriteFiles({for (final row in rows)
+        _gameFile(row['id'] as String).path: row['data'] as String});
+      onProgress?.call(const PgnImportProgress(1, 1));
+      final tooLarge = incoming.where((key) => key == null).length;
+      return PgnImportResult(selected.length,
+        collection.games.length - selected.length - tooLarge,
+        collection.skipped + tooLarge);
+    } finally {
+      port.close();
+      await updates.cancel();
+    }
+  });
+// @method recentPage
+  Future<RecentPage> recentPage({RecentCursor? after,
+    RecentFilter filter = const RecentFilter(), int max = 20}) => _serial(() async {
+    if (max <= 0) throw ArgumentError.value(max, 'max');
+    final games = (await _browserRecent(filter)).where((game) => after == null ||
+      RecentCursor(_recentOrderOf(game.history), game.id).compareTo(after) < 0).toList();
+    final page = games.take(max).toList();
+    final last = page.lastOrNull;
+    return RecentPage(page, games.length > max && last != null
+      ? RecentCursor(_recentOrderOf(last.history), last.id) : null);
+  });
+// @method recentIds
+  Future<List<String>> recentIds({RecentFilter filter = const RecentFilter()}) =>
+    _serial(() async => [for (final game in await _browserRecent(filter)) game.id]);
+// @method sortIds
+  Future<List<String>> sortRecentIds(Iterable<String> ids) => _serial(() async {
+    final wanted = ids.toSet();
+    return [for (final game in await _browserRecent(const RecentFilter()))
+      if (wanted.contains(game.id)) game.id];
+  });
+// @method recentGame
+  Future<RecentSession?> recentGame(String id) => _serial(() async {
+    _checkId(id);
+    final active = _recentSession(await _readActive());
+    return active?.id == id ? active : _recentSession(await _readRow(id));
+  });
+// @method export
+  Future<Future<String?> Function(String id)> exportReader(List<String> ids) => _serial(() async {
+    ids.forEach(_checkId);
+    final wanted = ids.toSet();
+    final active = await _readActive();
+    final activeId = _recentGameData(active?['data']) == null ? null : active?['id'];
+    return (id) => _serial(() async {
+      if (!wanted.contains(id)) return null;
+      final entry = id == activeId ? active : await _readRow(id);
+      return entry == null ? null : _exportPgn(entry);
+    });
+  });

@@ -20,8 +20,10 @@ if(qa){
   const status=document.createElement('p');status.id='qa-status';status.setAttribute('role','status');
   document.querySelector('.trial-intro').append(end,status);
   end.onclick=async()=>{
-    end.disabled=true;document.getElementById('app').remove();
+    end.disabled=true;
     try{
+      await document.getElementById('app')?.contentWindow.mobileMaiaNative?.invoke('storage','close');
+      document.getElementById('app').remove();
       await new Promise((resolve,reject)=>{const r=indexedDB.deleteDatabase('mobile-maia-app-qa-'+qa);r.onsuccess=resolve;r.onerror=()=>reject(r.error);r.onblocked=()=>reject(new Error('Test database is still open'));});
       for(const key of Object.keys(localStorage))if(key.startsWith('mobileMaiaQa.'+qa+'.')||key.startsWith('flutter.mobileMaiaQa.'+qa+'.'))localStorage.removeItem(key);
       await caches.delete('mobile-maia-engine-qa-'+qa);

@@ -1,0 +1,342 @@
+{
+  "source": "696ade1f61c58e228ad8d079f9174b59d740bf81",
+  "sourceRepository": "Dash1971/maia-chess-android",
+  "browserDefaults": {
+    "humanTiming": true,
+    "preserveSavedPreferences": true
+  },
+  "browserLocalization": {
+    "languages": [
+      "de",
+      "en",
+      "es",
+      "fr",
+      "hi",
+      "ja",
+      "ko",
+      "pt",
+      "ru",
+      "zh"
+    ],
+    "catalogSha256": "68281437dcccf35b2810eeb714f74c9fd455dd23ca920d59f29d76e9faf736d0"
+  },
+  "browserStorage": {
+    "engine": "IndexedDB",
+    "preserveLegacyFiles": true,
+    "exclusiveProfileLock": true
+  },
+  "deferredFeatures": [
+    "board-scanning",
+    "electronic-boards"
+  ],
+  "modifiedPlatformBoundaries": [
+    "lib/main.dart",
+    "lib/src/app_appearance.dart",
+    "lib/src/board_editor.dart",
+    "lib/src/board_scan.dart",
+    "lib/src/diagnostics.dart",
+    "lib/src/game_controller.dart",
+    "lib/src/game_controller_commands.dart",
+    "lib/src/offline_rules.dart",
+    "lib/src/pgn_files.dart",
+    "lib/src/play.dart",
+    "lib/src/session_repository.dart"
+  ],
+  "unchangedDartFiles": 77,
+  "unchangedUiAndLogic": {
+    "lib/src/analysis_board.dart": "4205d34f2f428d4302fbb0a9f8a3c3155edbe2715909a0cc2e768ab6ed8bf53c",
+    "lib/src/board_preferences.dart": "3498405fbb397773fca96bee1c5a43dfc35fe6e04df3e3982183e738c0892dba",
+    "lib/src/board_styles.dart": "bc2090bc295b05d335144ef021c023498c7b0d98eb94ce2841b1c8ca36ce405e",
+    "lib/src/review.dart": "2472dd5e771b3143bce2b651c2d7ff997f3cf5f1dda7539abd29f8f418538a2d",
+    "lib/src/settings_widgets.dart": "a5e68d1374505b6602d3f1020bdc669442beccf89cace21830e40130c38a4d1b",
+    "lib/src/maia.dart": "3a0929fba1319002b7e9312553412b63afeef145398b576a4ae8aa77a6038ad9",
+    "lib/src/maia_play_settings.dart": "e8d5257f0f29826a2ea39fa074f7c08f183260507ead9adab182094aa74fb261",
+    "lib/l10n/app_localizations_fr.dart": "8f452ab9c58194cafeadc3a39d29617d66a6c0e2021ded27a641a5310f5f23dc",
+    "lib/l10n/app_localizations.dart": "e0e424eba79f2fd62cbbddc1677482a75041341bc62bf9c882c2db26da0c6ad9",
+    "lib/l10n/app_localizations_ko.dart": "62af5a6f6df54721f8bfa0f495874f76b70dc50b019eab793cafb0b365cb828f",
+    "lib/l10n/app_localizations_hi.dart": "61831ad7b86c05494708e2d94bc5d9806075caa3997ee2ad456285ee08378b27",
+    "lib/l10n/app_localizations_es.dart": "97f1971ee9789fc99e5663f64b28c5520ea3b72311e04aa6ef3473d445d81510",
+    "lib/l10n/app_localizations_zh.dart": "92d47d4921be55bf35a567115c20632e8e6e72e11c571548249aec11eb55433a",
+    "lib/l10n/app_localizations_ja.dart": "945a997326e650dae0527c663ecc2c62af4e2ef04201885e513502c1b3516d35",
+    "lib/l10n/app_localizations_ru.dart": "efbd00bb1baa4764646d3f1a507feaabe88d490cd96a8ff86c169b5de4ed5617",
+    "lib/l10n/app_localizations_de.dart": "42bde8f22e4c21d5067093a3baba53e4e566f7c1035067c2f06dc5ee14a1b9e0",
+    "lib/l10n/app_localizations_pt.dart": "5f1bc98ed046af4e936ee0d3dab5d5ae18b50f788ec82117478a062da79fc2be",
+    "lib/l10n/app_localizations_en.dart": "1d6b93f5dde5f82ce9b6d6a5837c6c0b6d2b6702f12fb51788bd92755bfe6e42"
+  },
+  "chessCompatibility": {
+    "package": "dartchess 0.15.0",
+    "upstreamTreeSha256": "4e22997af34f4b250a9cc59f54c3cc49ee34b9ab7e4fec1036a427a2d5b962ac",
+    "representation": "native int64 for DartWasm; unsigned 32-bit pair for dart2js",
+    "adapterSha256": "c20084398476f6c7d069018a770dc07204bfe1e1bb63f0bb35be9f2e3b5f1240",
+    "splitConstantMasks": {
+      "board.dart": 25,
+      "castles.dart": 7
+    },
+    "zobristMasks": 933,
+    "zobristJavaScript": "exact unsigned BigInt; native int64 unchanged",
+    "zobristAdapterSha256": "a6863c389abbffe0875cbc5643a62a5d9ebaf0fc000d4478885ad576deefa6b1",
+    "unchangedRules": {
+      "attacks.dart": "cfb5ee11a18b61cd899469807cc90ea253223e827043e9fba922906cf82d3f3c",
+      "position.dart": "b2ab093001441bb03cd3b544b861395c1f8d4e62c5b43fd268470b3efedff546",
+      "setup.dart": "fc7b35398cd26c5004826ddeab43202ee63587786f7bc144f6cc198920c550c2",
+      "pgn.dart": "7e4fe80dbea08768dd4960f3dc8047f0359d058700cb79fada6a4d78c9b05102",
+      "models.dart": "7190c2750aeb6557a5bdef95940aa16d8cbc2786af75685bbba7ef5fb94b848f"
+    }
+  },
+  "maia5mCompatibilityRuntime": {
+    "profile": "maia5m-simd-unshared",
+    "version": "1.31.1",
+    "sourceCommit": "6af1a932e2286d5c58166085d24c68783033edee",
+    "memoryMaximumMiB": 256,
+    "sharedMemory": false,
+    "threads": false,
+    "wasm": {
+      "url": "/play/runtime/maia5m-a14f47c48f44c05c/ort-wasm-simd.wasm",
+      "bytes": 4595085,
+      "sha256": "a14f47c48f44c05cd4211a13e39aed70ed15e20942081ac2ecee099972dfc26b",
+      "loader": "/play/runtime/maia5m-a14f47c48f44c05c/ort-wasm-simd.mjs"
+    },
+    "selection": "dart2js/CanvasKit AND WebKit; excludes Android/Chromium",
+    "package": "https://github.com/Dash1971/mobilemaia.org/releases/download/web-maia-cpu-1.31.1-r1",
+    "loaderSha256": "2546bb87e098c7d2dbcfc6efc1dcf936cd56f8290de757cd10dc716abc67b178",
+    "wasmBinaryChanged": true,
+    "modelChanged": false
+  },
+  "maiaMemoryVerification": {
+    "result": "PASS",
+    "completePolicyAndValueTensorsBitIdentical": 16,
+    "modelSha256": "ddae2aa893b5ca7ec94d24178871f1c337d09fd72ff38abe8d76b8ecf08cb942",
+    "wasmSha256": "4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d",
+    "sharedMemoryMaximumBytes": 268435456,
+    "observedWasmHeapBytes": 76808192,
+    "originalReservationRejectedBySimulation": true,
+    "sharedArrayBufferGlobalHidden": true,
+    "physicalIOSAcceptance": false
+  },
+  "maiaCompatibilityVerification": {
+    "result": "PASS",
+    "runs": 16,
+    "referenceCases": 8,
+    "completePolicyAndValueTensorsCompared": true,
+    "maxPolicyError": 1.9073486328125e-05,
+    "maxValueError": 1.3113021850585938e-06,
+    "maxScoreError": 4.1088929014776454e-07,
+    "modelSha256": "ddae2aa893b5ca7ec94d24178871f1c337d09fd72ff38abe8d76b8ecf08cb942",
+    "runtimeSha256": "a14f47c48f44c05cd4211a13e39aed70ed15e20942081ac2ecee099972dfc26b",
+    "runtimeBytes": 4595085,
+    "originalRuntimeBytes": 14848852,
+    "memory": [
+      {
+        "flags": 1,
+        "initial": 256,
+        "maximum": 4096,
+        "shared": false
+      }
+    ],
+    "observedWasmHeapBytes": 73400320,
+    "originalSessionMs": 403.546,
+    "customSessionMs": 436.45833300000004,
+    "physicalIOSAcceptance": false,
+    "results": [
+      {
+        "name": "Before 26.Rd1",
+        "repeat": 0,
+        "ms": 28.916541999999993,
+        "values": [
+          0.3539140522480011,
+          -1.5121856927871704,
+          0.481479674577713
+        ],
+        "whiteScore": 0.5296971113519285
+      },
+      {
+        "name": "Before 26.Rd1",
+        "repeat": 0,
+        "ms": 16.561041999999986,
+        "values": [
+          0.3622097373008728,
+          -1.416682243347168,
+          0.3890063166618347
+        ],
+        "whiteScore": 0.5061837510948467
+      },
+      {
+        "name": "Before 26.Rd1",
+        "repeat": 0,
+        "ms": 16.428957999999966,
+        "values": [
+          0.2794991135597229,
+          -1.0339257717132568,
+          -0.013057000935077667
+        ],
+        "whiteScore": 0.43706822367205084
+      },
+      {
+        "name": "Before 26.Rd1",
+        "repeat": 0,
+        "ms": 16.942542000000003,
+        "values": [
+          0.18549612164497375,
+          -0.8989530801773071,
+          0.020886212587356567
+        ],
+        "whiteScore": 0.4652896195474771
+      },
+      {
+        "name": "After 26.Rd1",
+        "repeat": 0,
+        "ms": 16.892291,
+        "values": [
+          0.6234077215194702,
+          -1.8162832260131836,
+          0.5232986211776733
+        ],
+        "whiteScore": 0.5239118498434554
+      },
+      {
+        "name": "After 26.Rd1",
+        "repeat": 0,
+        "ms": 16.767333000000008,
+        "values": [
+          0.5589430332183838,
+          -1.8897382020950317,
+          0.7280404567718506
+        ],
+        "whiteScore": 0.45943098313733854
+      },
+      {
+        "name": "After 26.Rd1",
+        "repeat": 0,
+        "ms": 17.50979200000006,
+        "values": [
+          0.14460881054401398,
+          -1.2863576412200928,
+          0.673629641532898
+        ],
+        "whiteScore": 0.3812692264352213
+      },
+      {
+        "name": "After 26.Rd1",
+        "repeat": 0,
+        "ms": 17.415874999999915,
+        "values": [
+          0.21879544854164124,
+          -1.3258037567138672,
+          0.7209991216659546
+        ],
+        "whiteScore": 0.38618037580959375
+      },
+      {
+        "name": "Before 26.Rd1",
+        "repeat": 1,
+        "ms": 16.576208000000065,
+        "values": [
+          0.3539140522480011,
+          -1.5121856927871704,
+          0.481479674577713
+        ],
+        "whiteScore": 0.5296971113519285
+      },
+      {
+        "name": "Before 26.Rd1",
+        "repeat": 1,
+        "ms": 16.865249999999946,
+        "values": [
+          0.3622097373008728,
+          -1.416682243347168,
+          0.3890063166618347
+        ],
+        "whiteScore": 0.5061837510948467
+      },
+      {
+        "name": "Before 26.Rd1",
+        "repeat": 1,
+        "ms": 16.262166999999977,
+        "values": [
+          0.2794991135597229,
+          -1.0339257717132568,
+          -0.013057000935077667
+        ],
+        "whiteScore": 0.43706822367205084
+      },
+      {
+        "name": "Before 26.Rd1",
+        "repeat": 1,
+        "ms": 16.02699999999993,
+        "values": [
+          0.18549612164497375,
+          -0.8989530801773071,
+          0.020886212587356567
+        ],
+        "whiteScore": 0.4652896195474771
+      },
+      {
+        "name": "After 26.Rd1",
+        "repeat": 1,
+        "ms": 15.94870800000001,
+        "values": [
+          0.6234077215194702,
+          -1.8162832260131836,
+          0.5232986211776733
+        ],
+        "whiteScore": 0.5239118498434554
+      },
+      {
+        "name": "After 26.Rd1",
+        "repeat": 1,
+        "ms": 16.083541999999966,
+        "values": [
+          0.5589430332183838,
+          -1.8897382020950317,
+          0.7280404567718506
+        ],
+        "whiteScore": 0.45943098313733854
+      },
+      {
+        "name": "After 26.Rd1",
+        "repeat": 1,
+        "ms": 16.14687499999991,
+        "values": [
+          0.14460881054401398,
+          -1.2863576412200928,
+          0.673629641532898
+        ],
+        "whiteScore": 0.3812692264352213
+      },
+      {
+        "name": "After 26.Rd1",
+        "repeat": 1,
+        "ms": 16.130957999999964,
+        "values": [
+          0.21879544854164124,
+          -1.3258037567138672,
+          0.7209991216659546
+        ],
+        "whiteScore": 0.38618037580959375
+      }
+    ]
+  },
+  "chessVerification": {
+    "result": "PASS",
+    "perftPositions": 165,
+    "comparison": "unmodified dartchess VM == adapted VM == compiled dart2js in Node",
+    "checks": {
+      "digest": 266232938,
+      "bitboardChecks": 19008,
+      "moveChecks": 6042,
+      "perftNodes": 717822,
+      "perftPositions": 165
+    },
+    "driverSha256": "cf3f9efe8af97aed47c59aea3c5d2883a0a45c5b5920f56cda207f8046053838"
+  },
+  "websiteRevision": "6bc3b8c0f856cf1e6a317161d0369e93f0dd60bf",
+  "websiteDirty": true,
+  "adaptationRegister": "https://github.com/Dash1971/mobilemaia.org/blob/6bc3b8c0f856cf1e6a317161d0369e93f0dd60bf/docs/WEB_ADAPTATIONS.md",
+  "bundle": "b5a8f6a5e9c3236d",
+  "runtime": "fb232e1d286329fd",
+  "flutterRevision": "737ba8f885dc774b53b442759999a312c9461e4e",
+  "modelDefault": "5m",
+  "rendering": "dart2wasm/skwasm or dart2js/CanvasKit; single-threaded",
+  "serviceWorker": true,
+  "serviceWorkerScope": "/play/"
+}

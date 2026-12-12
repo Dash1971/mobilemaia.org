@@ -34,7 +34,43 @@ function store(kind,key,value) {
   })).catch(error=>{storageFailure=error;});
 }
 async function flush(){await storageTail;if(storageFailure)throw storageFailure;}
-const files={get:key=>records.get(key) ?? null,keys:()=>[...records.keys()],put(key,value){store('put',key,value);records.set(key,value);},remove(key){store('remove',key);records.delete(key);}};
+// BEGIN browser atomic file storage
+async function batch(changes) {
+  await flush();
+  const entries=Object.entries(changes);
+  // Parents are metadata in the mirror, needed by the canonical file API.
+  const parents=new Map();
+  for(const [key,value] of entries)if(value!==null) {
+    let parent=key.slice(0,key.lastIndexOf('/'));
+    while(parent && !records.has(parent)) {
+      parents.set(parent,JSON.stringify({kind:'directory',text:'',modified:Date.now()}));
+      parent=parent.slice(0,parent.lastIndexOf('/'));
+    }
+  }
+  const writes=[...parents,...entries];
+  const operation=storageTail.then(()=>new Promise((resolve,reject)=>{
+    const tx=db.transaction('files','readwrite'),store=tx.objectStore('files');
+    for(const [key,value] of writes)if(value===null)store.delete(key);else store.put(value,key);
+    tx.oncomplete=()=>{for(const [key,value] of writes)if(value===null)records.delete(key);else records.set(key,value);resolve();};
+    tx.onerror=()=>reject(tx.error || new Error('Storage aborted'));tx.onabort=()=>reject(tx.error || new Error('Storage aborted'));
+  }));
+  // A failed atomic batch has no partial writes and can be retried.
+  storageTail=operation.catch(()=>{});
+  return operation;
+}
+async function reloadFiles() {
+  await flush();
+  const fresh=new Map();
+  await new Promise((resolve,reject)=>{
+    const tx=db.transaction('files','readonly'),cursor=tx.objectStore('files').openCursor();
+    cursor.onsuccess=()=>{const item=cursor.result;if(item){fresh.set(item.key,item.value);item.continue();}};
+    tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
+  });
+  records.clear();for(const [key,value] of fresh)records.set(key,value);
+}
+async function closeFiles(){await flush();db.close();}
+// END browser atomic file storage
+const files={batch,reload:reloadFiles,close:closeFiles,get:key=>records.get(key) ?? null,keys:()=>[...records.keys()],put(key,value){store('put',key,value);records.set(key,value);},remove(key){store('remove',key);records.delete(key);}};
 let maia, ready, pending=new Map(), sequence=0, maiaDiagnostics;
 // Browser downloads are restricted to the non-LFS 5M model.
 const modelId = '5m';

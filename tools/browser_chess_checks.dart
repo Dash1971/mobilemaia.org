@@ -72,6 +72,9 @@ void main() {
     }
     final moves=position.legalMoves.entries.expand((entry)=>entry.value.squares.map((to)=>'${entry.key.name}${to.name}')).toList()..sort();
     record(position.fen);record(moves.join(','));moveChecks+=moves.length;
+    for (final mode in EnPassantMode.values) {
+      record(humanReadableZobristHash(position.zobristHash(mode:mode)));
+    }
   }
   // Deterministic full games compare move ordering, SAN parsing, play, terminal
   // detection and FEN at each ply against the untouched native implementation.
@@ -91,7 +94,8 @@ void main() {
       final move=moves[random32()%moves.length];
       final san=position.makeSan(move).$2;
       check(position.parseSan(san)==move,'SAN roundtrip $san');
-      position=position.play(move); record(san);record(position.fen);moveChecks++;
+      position=position.play(move); record(san);record(position.fen);
+      record(humanReadableZobristHash(position.zobristHash()));moveChecks++;
     }
   }
   print(jsonEncode({'digest':digest,'bitboardChecks':bitboardChecks,'moveChecks':moveChecks,'perftNodes':nodesChecked,'perftPositions':fixtures.length+1}));

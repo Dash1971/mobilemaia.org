@@ -19,7 +19,7 @@ def fixtures(original):
     return result
 
 def run(app, original, flutter):
-    dart = str(flutter/'bin/dart')
+    dart = str(flutter/'bin/cache/dart-sdk/bin/dart')
     node = shutil.which('node')
     if not node: raise ValueError('Node.js is required for compiled-JavaScript chess verification.')
     tests = app.parent/'chess-verification'; tests.mkdir()

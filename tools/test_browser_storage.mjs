@@ -77,5 +77,7 @@ try {
 }finally{
   for(const ws of sockets)ws.close();chrome.kill('SIGTERM');
   await new Promise(ok=>{if(chrome.exitCode!==null)ok();else{chrome.once('exit',ok);setTimeout(()=>{chrome.kill('SIGKILL');ok();},3000).unref();}});
-  server.close();await rm(profile,{recursive:true,force:true});
+  // Match scanner-browser cleanup: Linux Chrome children may finish profile
+  // writes just after the main process exits. Retry only this owned profile.
+  server.close();await rm(profile,{recursive:true,force:true,maxRetries:10,retryDelay:100});
 }

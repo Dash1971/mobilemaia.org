@@ -36,5 +36,11 @@
     "functionalChecks": "PASS: 12 browser widget tests, real missing-picker-event recovery/retry, scanner-only failure/retry and both offline renderers",
     "cleanupFailure": "ENOTEMPTY after Chrome main process exit while subprocess profile writes finished",
     "correction": "bounded Node rm retries on the task-owned disposable profile; cleanup errors still fail CI; no product/runtime changes"
+  },
+  "ciCleanupCompanion": {
+    "run": 49081333821,
+    "functionalChecks": "PASS: real IndexedDB storage/locks/abort checks",
+    "cleanupFailure": "same ENOTEMPTY race in existing website storage-browser harness",
+    "correction": "same bounded profile-removal retries in both website harnesses; storage implementation unchanged; no native counterpart applies"
   }
 }

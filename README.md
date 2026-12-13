@@ -162,7 +162,7 @@ The 5M model bytes and app inference logic are unchanged. Compatibility
 initialization has parent-thread deadlines/cancellation and bounded diagnostic
 snapshots. See [isolation and verification](docs/maia-webkit-2026-10-29.md).
 The 79M browser download and `?model=79m` override remain disabled to protect
-Git LFS bandwidth. Board scanning is deferred; the manual board editor remains.
+Git LFS bandwidth. Board scanning uses the native 2.8 camera/library → photo progress → editable board → Analysis flow, with local browser inference and offline models. Photos are temporary and never uploaded or stored with games. See [scanner verification and browser limits](docs/pwa-board-scanner-2026-12-12.md).
 
 Games and app data keep their existing IndexedDB store and file formats; settings keep their localStorage keys. The web edition does not need Android’s SQLite backend. Legacy game backups remain readable, and imports commit atomically. Close another open PWA window before editing the same games in the new version. Verified
 model/runtime downloads can be saved in the inference lab's named cache. Nothing
@@ -175,9 +175,9 @@ WebAssembly, which does not require WasmGC. Physical iOS 16 compatibility and
 performance require device testing; compilation is not that evidence.
 Installation is available through Settings → Install and offline (or the browser's
 Install/Add to Home Screen command). Settings → Save for offline use saves the
-app plus selected Maia, CPU runtime and Stockfish; with 5M, the initial offline
-package totals about 76 MB with the standard runtime, including both app builds;
-the compatibility runtime is smaller. Wait for Ready for offline play and analysis before
+app plus selected Maia, CPU runtime, Stockfish and the scanner models/runtime.
+The package includes both app builds; the WebKit compatibility runtime is smaller
+than the standard Maia runtime. Wait for Ready for offline play and analysis before
 disconnecting. Full offline saving is opt-in so an ordinary first visit does not
 compete with Maia's download. Cached files can be evicted by the browser.
 

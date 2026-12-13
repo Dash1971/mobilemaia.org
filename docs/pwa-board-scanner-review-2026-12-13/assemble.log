@@ -1,0 +1,8 @@
+PASS: 5M loader is the exact pinned ORT source with only memory maximum/growth changes.
+{"offlineRelease": "5ff016955f6fbef4cda5", "shellBytes": 41039954, "shellFiles": 889}
+{
+  "bundle": "59c933d3cd434697",
+  "bytes": 70166468,
+  "files": 861,
+  "source": "696ade1f61c58e228ad8d079f9174b59d740bf81"
+}

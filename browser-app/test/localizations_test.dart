@@ -52,6 +52,7 @@ void main() {
     const phases = [
       'Saving the app…', 'Saving Stockfish…', 'Ready for offline play and analysis.',
       'Maia is ready.', 'Initializing Maia…', 'Downloading and checking Maia and its runtime…',
+      'Saving board scanner…',
     ];
     for (final language in ['de', 'es', 'fr', 'hi', 'ja', 'ko', 'pt', 'ru', 'zh']) {
       late BrowserStrings strings;
@@ -68,6 +69,10 @@ void main() {
       expect(strings.phase('unexpected protocol value'), strings.preparingOffline);
       expect(strings.offlineError, isNot(startsWith('Offline setup failed')));
       expect(strings.technicalDetails, isNot('Technical details'));
+      expect(strings.offlineScanner, isNot('Offline board scanner'));
+      expect(strings.scannerReady, isNot('Ready for offline board recognition.'));
+      expect(strings.scannerNotSaved, isNot(startsWith('Scanner files have not been saved.')));
+      expect(strings.scannerOfflineError, isNot(startsWith('Scanner download failed.')));
     }
   });
 }

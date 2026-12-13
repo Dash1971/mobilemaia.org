@@ -1,0 +1,22 @@
+    "scanner-ops.config": {
+      "bytes": 411,
+      "sha256": "e8047688a1ce9d7532bb89a7f8378b36ebabd88623856c55c388386340f31101"
+    },
+    "ort-wasm-simd.mjs": {
+      "bytes": 15947,
+      "sha256": "9188786bd21eab28c04a02cadba0536ba8f09c7e41bf24f4e40436c88b48fdc8"
+    },
+    "LICENSE": {
+      "bytes": 1073,
+      "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c"
+    }
+  },
+  "unsharedLoaderCleanup": {
+    "originalLoader": {
+      "bytes": 16072,
+      "sha256": "b71d6abab325210dd26a2ccd49a5293c517c4fa8746e37ef09f0c4b1b616ed78"
+    },
+    "processorSha256": "daca060a9e00fb616bb8576a218426bde2acc86cd48bbc0fe931b30a9e872255",
+    "change": "Remove the sole, unused SharedArrayBuffer declaration and zero-page shared-memory probe; Wasm binary unchanged."
+  }
+}

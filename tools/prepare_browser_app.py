@@ -58,11 +58,16 @@ def prepare(source,output,flutter):
     # Preserve the canonical parser protocol without native Isolate.exit.
     patch('lib/src/pgn_files.dart', 'Isolate.exit(port, ', 'port.send(', 2)
     patch('lib/src/pgn_files.dart', "XFile(file.path, mimeType: 'application/x-chess-pgn')", "XFile.fromData(await file.readAsBytes(), mimeType: 'application/x-chess-pgn', name: file.uri.pathSegments.last)")
-    # Board scanning is explicitly deferred, including camera recovery and models.
-    (output/'lib/src/board_scan.dart').write_text((ROOT/'browser-app/platform/board_scan.part').read_text())
+    # Reuse the pinned scanner UI/editor handoff; replace only camera/native IO.
+    patch('lib/src/board_scan.dart', 'Image.file(\n              image,', 'Image.network(\n              browserScannerPreview(image.path),')
+    scan=output/'lib/src/board_scan.dart';text=scan.read_text()
+    start=text.index('  const BoardScanner({this.imagePicker});');end=text.index('  Future<BoardScanReading> recognize(',start)
+    text=text[:start]+(ROOT/'browser-app/platform/board_scan.part').read_text()+text[end:]
+    scan.write_text(text)
+    patch('lib/src/board_scan.dart', '            observing = false;\n            ticker.cancel();', "            observing = false;\n            ticker.cancel();\n            unawaited(maiaEngineChannel.invokeMethod<void>('cancelBoardScan', {'path': image.path}));", 2)
+    # The image token is ephemeral, never a game-file/IndexedDB path.
+    scan.write_text(scan.read_text()[:scan.read_text().index('    // Also covers a picked/recovered file')]+"    await maiaEngineChannel.invokeMethod<void>('discardBoardScanImage', {'path': image.path});\n  }\n}\n")
     patch('lib/main.dart', '                recoverScannerOnStartup: true,', '                recoverScannerOnStartup: false,')
-    patch('lib/src/play.dart', '            final scan = action(', '            if (Platform.isBrowser) return drills;\n            final scan = action(')
-    patch('lib/src/board_editor.dart', "        IconButton(\n          key: const ValueKey('editor-camera'),", "        if (!Platform.isBrowser) IconButton(\n          key: const ValueKey('editor-camera'),")
     # Eboard support remains outside browser scope; keep the underlying app logic.
     patch('lib/src/play.dart', "      _settingsSection(\n        title: 'Chessnut',", "      if (!Platform.isBrowser) _settingsSection(\n        title: 'Chessnut',")
     patch('lib/src/play.dart', "      IconButton(\n        key: const ValueKey('home-board-button'),", "      if (!Platform.isBrowser) IconButton(\n        key: const ValueKey('home-board-button'),")
@@ -84,12 +89,12 @@ def prepare(source,output,flutter):
     web=output/'web';web.mkdir()
     (web/'index.html').write_text('''<!DOCTYPE html><html lang="en"><head><base href="$FLUTTER_BASE_HREF"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"><meta name="theme-color" content="#101610"><title>Mobile Maia</title><link rel="manifest" href="/play/manifest.webmanifest"><link rel="apple-touch-icon" href="/play/icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mobile Maia"><style>html,body{margin:0;width:100%;height:100%;background:#101610;color:#dce4d9;font-family:Roboto,Arial,sans-serif}</style></head><body><script type="module" src="../native/platform.mjs"></script></body></html>''')
     changed={name for name,digest in originals.items() if hashlib.sha256((output/name).read_bytes()).hexdigest()!=digest}
-    ui_files=['lib/src/analysis_board.dart','lib/src/board_preferences.dart','lib/src/board_styles.dart','lib/src/review.dart','lib/src/settings_widgets.dart','lib/src/maia.dart','lib/src/maia_play_settings.dart']
+    ui_files=['lib/src/board_editor.dart','lib/src/analysis_board.dart','lib/src/board_preferences.dart','lib/src/board_styles.dart','lib/src/review.dart','lib/src/settings_widgets.dart','lib/src/maia.dart','lib/src/maia_play_settings.dart']
     ui_files += [name for name in originals if name.startswith('lib/l10n/')]
     for name in ui_files:
         if name in changed: raise ValueError(f'Canonical UI/logic was modified: {name}')
 
-    (output/'browser-source.json').write_text(json.dumps({'source':SOURCE,'sourceRepository':'Dash1971/maia-chess-android','browserDefaults':{'humanTiming':True,'preserveSavedPreferences':True},'browserLocalization':browser_localization,'browserStorage':{'engine':'IndexedDB','preserveLegacyFiles':True,'exclusiveProfileLock':True},'deferredFeatures':['board-scanning','electronic-boards'],'modifiedPlatformBoundaries':sorted(changed),'unchangedDartFiles':len(originals)-len(changed),'unchangedUiAndLogic':{name:originals[name] for name in ui_files}},indent=2)+'\n')
+    (output/'browser-source.json').write_text(json.dumps({'source':SOURCE,'sourceRepository':'Dash1971/maia-chess-android','browserDefaults':{'humanTiming':True,'preserveSavedPreferences':True},'browserLocalization':browser_localization,'browserStorage':{'engine':'IndexedDB','preserveLegacyFiles':True,'exclusiveProfileLock':True},'deferredFeatures':['electronic-boards'],'browserScanner':{'models':'boardfinder-v1-int8 + boardnet-v7-int8','storage':'ephemeral photo tokens; verified offline model cache','maximumDecodedPixels':24000000,'maximumSide':1288},'modifiedPlatformBoundaries':sorted(changed),'unchangedDartFiles':len(originals)-len(changed),'unchangedUiAndLogic':{name:originals[name] for name in ui_files}},indent=2)+'\n')
     print((output/'browser-source.json').read_text())
 if __name__=='__main__':
     args=argparse.ArgumentParser();args.add_argument('--source',required=True,type=pathlib.Path);args.add_argument('--output',required=True,type=pathlib.Path);args.add_argument('--flutter',required=True,type=pathlib.Path);a=args.parse_args();prepare(a.source.resolve(),a.output.resolve(),a.flutter.resolve())

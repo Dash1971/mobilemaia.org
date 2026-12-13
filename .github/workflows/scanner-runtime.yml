@@ -1,0 +1,32 @@
+name: Build non-shared board scanner runtime
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Build pinned ORT without shared memory
+        run: python3 tools/build_scanner_runtime.py --scratch "$RUNNER_TEMP/scanner-runtime-build"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: scanner-unshared
+          path: ${{ runner.temp }}/scanner-runtime-build/package
+          retention-days: 3
+      - name: Remove owned intermediates
+        if: always()
+        shell: python
+        run: |
+          import pathlib, os, json, shutil
+          path=pathlib.Path(os.environ['RUNNER_TEMP'])/'scanner-runtime-build'
+          if path.exists():
+            assert json.loads((path/'owner.json').read_text())['owner']=='Mobile Maia browser scanner runtime build'
+            before=shutil.disk_usage(path.parent).free
+            removed=sum(p.stat().st_size for p in path.rglob('*') if p.is_file() and not p.is_symlink())
+            shutil.rmtree(path)
+            print(json.dumps({'removed':str(path),'fileBytesRemoved':removed,
+                              'freeBytesBefore':before,'freeBytesAfter':shutil.disk_usage(path.parent).free,
+                              'retained':'uploaded runtime package only, pending verification; no models'},indent=2))

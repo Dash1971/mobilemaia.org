@@ -1,0 +1,45 @@
+{
+  "result": "PASS",
+  "browser": "headless Chrome",
+  "online": [
+    {
+      "name": "screenshot.png",
+      "ms": 605,
+      "placement": "8/1k6/4n2p/4P2P/N2P4/3R3P/3N4/2KR4",
+      "whiteAtBottom": true
+    },
+    {
+      "name": "book-photo.png",
+      "ms": 350,
+      "placement": "8/1k6/4n2p/4P2P/N2P4/3R3P/3N4/2KR4",
+      "whiteAtBottom": true
+    },
+    {
+      "name": "book-photo-sideways.png",
+      "ms": 401,
+      "placement": "r3k3/2p1p1Br/pp6/3n1P1p/P4n2/5N1P/R2K2B1/4R3",
+      "whiteAtBottom": true
+    }
+  ],
+  "offline": [
+    {
+      "compiler": "dart2wasm/SkWasm",
+      "name": "book-photo.png",
+      "ms": 364,
+      "placement": "8/1k6/4n2p/4P2P/N2P4/3R3P/3N4/2KR4",
+      "whiteAtBottom": true
+    },
+    {
+      "compiler": "dart2js/CanvasKit",
+      "name": "book-photo.png",
+      "ms": 350,
+      "placement": "8/1k6/4n2p/4P2P/N2P4/3R3P/3N4/2KR4",
+      "whiteAtBottom": true
+    }
+  ],
+  "offlineNetworkBlocked": true,
+  "ephemeralPhotoDiscarded": true,
+  "photosInIndexedDB": false,
+  "userProfileTouched": false,
+  "physicalIOSAcceptance": false
+}

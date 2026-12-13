@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-13",
+  "pr": "https://github.com/Dash1971/mobilemaia.org/pull/14",
+  "scope": "website only; fix first two Claude review points; leave draft/unmerged/undeployed",
+  "source": "696ade1f61c58e228ad8d079f9174b59d740bf81",
+  "bundle": "59c933d3cd434697",
+  "runtime": "b9fe4a57edb8a372",
+  "offlineRelease": "5ff016955f6fbef4cda5",
+  "shellBytes": 41039954,
+  "shellFiles": 889,
+  "shellBudgetBytes": 41943040,
+  "localChecks": {
+    "settingsAndScannerChromeWidgetTests": 4,
+    "localizationTests": 2,
+    "independentReadinessAndFailureRetryOnBothRoutes": "PASS",
+    "pickerCompletionCleanupForegroundAndStaleCases": "PASS",
+    "realBrowserMissingPickerEventsAndRetry": "PASS",
+    "realBrowserScannerOnlyDownloadFailureAndRetry": "PASS",
+    "offlineWasmAndJavaScriptRecognition": "PASS",
+    "siteCatalogPwaAndAssets": "PASS",
+    "releaseWasmAndJavaScriptBuild": "PASS",
+    "phoneSettingsVisual": "PASS"
+  },
+  "unchangedModelRuntimeChessEvidence": "Reused preceding committed comparison reports for local assembly only; no model/runtime/chess source changes. CI independently repeats every build gate.",
+  "native": "Android repositories read-only; no app edits or shared native tooling changes; no companion applies",
+  "physicalIOSAcceptance": false,
+  "cleanup": {
+    "removed": "/Users/da/Documents/ChatGPT/Mobile Maia/mobilemaia-site/.scratch/scanner-review-20261213",
+    "freeBytesBefore": 72631058432,
+    "freeBytesAfter": 73052254208,
+    "retained": "website source/pins and compact verification only; shared SDK/dependency caches and Android sources untouched",
+    "processes": "owned headless profile removed, Chrome and HTTP server stopped by test finally; no remote build in this follow-up"
+  },
+  "ciFirstAttempt": {
+    "run": 49080858224,
+    "functionalChecks": "PASS: 12 browser widget tests, real missing-picker-event recovery/retry, scanner-only failure/retry and both offline renderers",
+    "cleanupFailure": "ENOTEMPTY after Chrome main process exit while subprocess profile writes finished",
+    "correction": "bounded Node rm retries on the task-owned disposable profile; cleanup errors still fail CI; no product/runtime changes"
+  },
+  "ciCleanupCompanion": {
+    "run": 49081333821,
+    "functionalChecks": "PASS: real IndexedDB storage/locks/abort checks",
+    "cleanupFailure": "same ENOTEMPTY race in existing website storage-browser harness",
+    "correction": "same bounded profile-removal retries in both website harnesses; storage implementation unchanged; no native counterpart applies"
+  }
+}

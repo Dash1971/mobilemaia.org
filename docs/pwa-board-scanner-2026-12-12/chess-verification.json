@@ -1,0 +1,13 @@
+{
+  "result": "PASS",
+  "perftPositions": 165,
+  "comparison": "unmodified dartchess VM == adapted VM == compiled dart2js in Node",
+  "checks": {
+    "digest": 266232938,
+    "bitboardChecks": 19008,
+    "moveChecks": 6042,
+    "perftNodes": 717822,
+    "perftPositions": 165
+  },
+  "driverSha256": "cf3f9efe8af97aed47c59aea3c5d2883a0a45c5b5920f56cda207f8046053838"
+}

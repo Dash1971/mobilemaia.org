@@ -1,0 +1,74 @@
+{
+  "runtime": "onnxruntime-web",
+  "version": "1.31.1",
+  "sourceCommit": "6af1a932e2286d5c58166085d24c68783033edee",
+  "emsdkVersion": "4.0.23",
+  "profile": "scanner-simd-unshared",
+  "threads": false,
+  "sharedMemory": false,
+  "memoryMaximumMiB": 256,
+  "operatorsConfigSha256": "e8047688a1ce9d7532bb89a7f8378b36ebabd88623856c55c388386340f31101",
+  "recipeSha256": "716b788ce5597c1eb26cd1e672d8014712f0e6b246b6a5953aaac93034892ab5",
+  "websiteCommit": "56ec1fddead9d4976c6628ae6c28baa03fe458c0",
+  "command": [
+    "--config",
+    "Release",
+    "--build_dir",
+    "/srv/container-ssd/build-cache/mobile-maia-release/web-scanner-20261212/build/build",
+    "--build_wasm",
+    "--enable_wasm_simd",
+    "--skip_tests",
+    "--disable_wasm_exception_catching",
+    "--enable_wasm_api_exception_catching",
+    "--disable_rtti",
+    "--disable_ml_ops",
+    "--include_ops_by_config",
+    "/srv/container-ssd/build-cache/mobile-maia-release/web-scanner-20261212/website/browser-app/runtime/scanner-ops.config",
+    "--emsdk_version",
+    "4.0.23",
+    "--parallel",
+    "4",
+    "--cmake_generator",
+    "Ninja",
+    "--cmake_extra_defines",
+    "CMAKE_CXX_FLAGS_RELEASE=-Os -DNDEBUG -Wno-error=pass-failed",
+    "CMAKE_C_FLAGS_RELEASE=-Os -DNDEBUG",
+    "NODE_EXECUTABLE=/srv/container-ssd/build-cache/mobile-maia-release/web-scanner-20261212/build/source/cmake/external/emsdk/node/22.16.0_64bit/bin/node"
+  ],
+  "files": {
+    "ThirdPartyNotices.txt": {
+      "bytes": 338088,
+      "sha256": "143764b952fdb1a7c69ce653bfba74a7744d6a8a573bfb73e235fba356c83de3"
+    },
+    "ort-wasm-simd.wasm": {
+      "bytes": 5040804,
+      "sha256": "ae2c49183eff8ae5959419f9d2a2bc65f88cc66f0b12b56aafecb3c7ebeec5ab"
+    },
+    "scanner-ops.config": {
+      "bytes": 411,
+      "sha256": "e8047688a1ce9d7532bb89a7f8378b36ebabd88623856c55c388386340f31101"
+    },
+    "ort-wasm-simd.mjs": {
+      "bytes": 15947,
+      "sha256": "9188786bd21eab28c04a02cadba0536ba8f09c7e41bf24f4e40436c88b48fdc8"
+    },
+    "LICENSE": {
+      "bytes": 1073,
+      "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c"
+    },
+    "manifest.json": {
+      "bytes": 2510,
+      "sha256": "aaab254c0fc31e560d95a54b62ee37b76f2394e7cdb7c34fd8c77f8f8d6209b0"
+    }
+  },
+  "unsharedLoaderCleanup": {
+    "originalLoader": {
+      "bytes": 16072,
+      "sha256": "b71d6abab325210dd26a2ccd49a5293c517c4fa8746e37ef09f0c4b1b616ed78"
+    },
+    "processorSha256": "daca060a9e00fb616bb8576a218426bde2acc86cd48bbc0fe931b30a9e872255",
+    "change": "Remove the sole, unused SharedArrayBuffer declaration and zero-page shared-memory probe; Wasm binary unchanged."
+  },
+  "recipeCommit": "e46549d90f4226ff70553be8132fa9da111ea271",
+  "downloadBase": "https://github.com/Dash1971/mobilemaia.org/releases/download/web-scanner-cpu-1.31.1-r1"
+}

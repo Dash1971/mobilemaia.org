@@ -1,0 +1,68 @@
+{
+  "status": "PASS",
+  "source": "696ade1f61c58e228ad8d079f9174b59d740bf81",
+  "runtimeRecipeCommit": "e46549d90f4226ff70553be8132fa9da111ea271",
+  "scope": "website only; draft PR for owner review; no Android code changes or production deployment",
+  "passed": {
+    "nativeKotlinPixelGoldens": 6,
+    "nativeDecodeOrientationGoldens": 8,
+    "realModelBaselineImages": 3,
+    "flutterBrowserTests": 11,
+    "flutterLocalizationSchedulingTests": 5,
+    "siteResearch": true,
+    "existingRuntimePwaContracts": true,
+    "scannerLifecycleAssets": true,
+    "maiaFullPolicyValueParityRuns": 16,
+    "maiaCompatibilityParityRuns": 16,
+    "browserStorage": true,
+    "chess": true,
+    "wasmReleaseBuild": true,
+    "javascriptReleaseBuild": true,
+    "freshSourceExport": true,
+    "scannerIsolatedRuntime": true,
+    "scannerOnlineBrowser": true,
+    "scannerOfflineWasmBrowser": true,
+    "scannerOfflineJavaScriptBrowser": true,
+    "publishedRuntimeDownloadHashes": true,
+    "desktopAndPhoneVisual": true
+  },
+  "physicalIOSAcceptance": false,
+  "physicalAndroidAcceptance": false,
+  "cleanup": {
+    "pending": false,
+    "remote": {
+      "removed": "/srv/container-ssd/build-cache/mobile-maia-release/web-scanner-20261212",
+      "freeBytesBefore": 81635282944,
+      "freeBytesAfter": 85233569792,
+      "retained": "published pinned scanner runtime plus compact evidence only"
+    },
+    "local": {
+      "removed": "/Users/da/Documents/ChatGPT/Mobile Maia/mobilemaia-site/.scratch/scanner",
+      "freeBytesBefore": 80982863872,
+      "freeBytesAfter": 81465192448,
+      "retained": "committed website source, model/runtime pins and compact verification only; shared SDK/pub/Gradle caches and Android checkouts untouched"
+    },
+    "processes": "owned headless browsers/profiles and HTTP servers stopped/removed; remote compiler exited before cleanup"
+  },
+  "bundle": "5967e036cf414adf",
+  "runtime": "7cad87afa867d85c",
+  "offlineRelease": "a0f462fdd9b324988ea6",
+  "shellBytes": 41022732,
+  "shellBudgetBytes": 41943040,
+  "browser": {
+    "name": "headless Chrome 158; software WebGL for SkWasm",
+    "viewports": [
+      [
+        1280,
+        900
+      ],
+      [
+        390,
+        844
+      ]
+    ],
+    "network": "blocked for both offline cold launches",
+    "normalUserDataTouched": false,
+    "profileAndServersCleaned": true
+  }
+}

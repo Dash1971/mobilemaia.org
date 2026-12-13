@@ -1,33 +1,18 @@
-// SPDX-License-Identifier: AGPL-3.0-only
-part of '../main.dart';
-
-// Explicitly deferred in the website upgrade. All scan entry points are hidden
-// and no camera, image-picker, model or recovery request is made in the browser.
-class BoardScanReading {
-  const BoardScanReading(this.placement, this.orientation);
-  final String placement;
-  final dc.Side orientation;
-}
-enum BoardScanStage { preparingPhoto, loadingScanner, findingBoard, preparingBoard, readingPieces }
-class BoardScanProgress {
-  const BoardScanProgress(this.stage, this.elapsedMs);
-  final BoardScanStage stage;
-  final int elapsedMs;
-}
-class BoardScanDialog extends StatelessWidget {
-  const BoardScanDialog({required this.image, required this.status, required this.failure, super.key});
-  final File image;
-  final ValueListenable<BoardScanProgress> status;
-  final ValueListenable<String?> failure;
-  @override Widget build(BuildContext context) => const SizedBox.shrink();
-}
-class BoardScanner {
   const BoardScanner();
-  bool get busy => false;
+  static const maxPictureSide = 1288.0;
+  static bool _picking = false, _reading = false;
+  bool get busy => _picking || _reading;
+
+  // A browser cannot recover a camera pick after its process is terminated.
   Future<File?> recover() async => null;
-  Future<File?> pick({required bool camera}) async =>
-      throw UnsupportedError('Board scanning is not available in the browser.');
-  Future<BoardScanReading> recognize(File image, {ValueChanged<BoardScanProgress>? onProgress, Future<void>? stopProgress}) async =>
-      throw UnsupportedError('Board scanning is not available in the browser.');
-  Future<void> discard(File image) async {}
-}
+
+  Future<File?> pick({required bool camera}) async {
+    if (busy) return null;
+    _picking = true;
+    try {
+      final path = await maiaEngineChannel.invokeMethod<String>(
+        'pickBoardScanImage', {'camera': camera},
+      );
+      return path == null ? null : File(path);
+    } finally { _picking = false; }
+  }

@@ -1,0 +1,31 @@
+{
+  "result": "PASS",
+  "downloadBase": "https://github.com/Dash1971/mobilemaia.org/releases/download/web-scanner-cpu-1.31.1-r1",
+  "files": {
+    "ThirdPartyNotices.txt": {
+      "bytes": 338088,
+      "sha256": "143764b952fdb1a7c69ce653bfba74a7744d6a8a573bfb73e235fba356c83de3"
+    },
+    "ort-wasm-simd.wasm": {
+      "bytes": 5040804,
+      "sha256": "ae2c49183eff8ae5959419f9d2a2bc65f88cc66f0b12b56aafecb3c7ebeec5ab"
+    },
+    "scanner-ops.config": {
+      "bytes": 411,
+      "sha256": "e8047688a1ce9d7532bb89a7f8378b36ebabd88623856c55c388386340f31101"
+    },
+    "ort-wasm-simd.mjs": {
+      "bytes": 15947,
+      "sha256": "9188786bd21eab28c04a02cadba0536ba8f09c7e41bf24f4e40436c88b48fdc8"
+    },
+    "LICENSE": {
+      "bytes": 1073,
+      "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c"
+    },
+    "manifest.json": {
+      "bytes": 2510,
+      "sha256": "aaab254c0fc31e560d95a54b62ee37b76f2394e7cdb7c34fd8c77f8f8d6209b0"
+    }
+  },
+  "recipeCommit": "e46549d90f4226ff70553be8132fa9da111ea271"
+}

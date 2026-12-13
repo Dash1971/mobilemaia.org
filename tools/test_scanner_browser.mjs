@@ -27,11 +27,32 @@ try{
  await call('Page.setInterceptFileChooserDialog',{enabled:true});
  async function pick(name){await evaluate(`(()=>{globalThis.picked=mobileMaiaNative.invoke('maia_chess/engine','pickBoardScanImage',{camera:false});picked.then(v=>globalThis.pickDebug={value:v},e=>globalThis.pickDebug={error:String(e)});return true;})()`);const doc=await call('DOM.getDocument');const {nodeId}=await call('DOM.querySelector',{nodeId:doc.root.nodeId,selector:'input[type=file]'});assert.ok(nodeId,JSON.stringify(await evaluate('({pickDebug:globalThis.pickDebug,preview:typeof mobileMaiaNative.scannerPreview,inputs:document.querySelectorAll("input").length,ready:document.readyState})')));await call('DOM.setFileInputFiles',{nodeId,files:[join(scratch,name)]});return await evaluate('picked');}
  async function scan(fixture){const path=await pick(fixture.name);assert.match(path,/^\/mobile-maia\/scan\//);const preview=await evaluate(`mobileMaiaNative.scannerPreview(${JSON.stringify(path)})`);assert.match(preview,/^blob:/);const started=Date.now(),result=await evaluate(`mobileMaiaNative.invoke('maia_chess/engine','scanBoard',{path:${JSON.stringify(path)}})`);assert.equal(result.placement,fixture.placement);assert.equal(result.whiteAtBottom,fixture.whiteAtBottom);await evaluate(`mobileMaiaNative.invoke('maia_chess/engine','discardBoardScanImage',{path:${JSON.stringify(path)}})`);assert.equal(await evaluate(`mobileMaiaNative.scannerPreview(${JSON.stringify(path)})`),'');return {name:fixture.name,ms:Date.now()-started,placement:result.placement,whiteAtBottom:result.whiteAtBottom};}
+ // Suppress the chooser's terminal events to model a browser dismissal that
+ // emits neither change nor cancel; the production foreground fallback must
+ // settle its original promise and allow the immediately following real scan.
+ await call('Emulation.setFocusEmulationEnabled',{enabled:true});
+ await evaluate("(()=>{globalThis.dismissedPick=mobileMaiaNative.invoke('maia_chess/engine','pickBoardScanImage',{camera:false});return true;})()");
+ const pickerDoc=await call('DOM.getDocument'),pickerNode=await call('DOM.querySelector',{nodeId:pickerDoc.root.nodeId,selector:'input[type=file]'});assert.ok(pickerNode.nodeId);
+ await evaluate("(()=>{const input=document.querySelector('input[type=file]');for(const type of ['change','cancel'])input.addEventListener(type,e=>e.stopImmediatePropagation(),true);return true;})()");
+ await call('DOM.setFileInputFiles',{nodeId:pickerNode.nodeId,files:[]});
+ await evaluate("(()=>{window.dispatchEvent(new Event('focus'));return true;})()");
+ assert.equal(await evaluate('dismissedPick'),null);assert.equal(await evaluate("document.querySelector('input[type=file]')===null"),true);
  const online=[];for(const fixture of fixtures)online.push(await scan(fixture));
  await evaluate("caches.delete('mobile-maia-scanner-qa-scanner-browser')");
  await evaluate("mobileMaiaNative.invoke('maia_chess/engine','prepareOffline')");assert.equal((await evaluate("mobileMaiaNative.invoke('maia_chess/engine','pwaStatus')")).offlineReady,true);
+ // Simulate an upgraded profile with working offline play but no scanner cache.
+ await evaluate("caches.delete('mobile-maia-scanner-qa-scanner-browser')");
+ let status=await evaluate("mobileMaiaNative.invoke('maia_chess/engine','pwaStatus')");assert.equal(status.offlineReady,true);assert.equal(status.scannerOfflineReady,false);
+ await call('Network.enable');
+ const finder=await evaluate("fetch('../scanner.json').then(r=>r.json()).then(c=>c.models.finder.url)");
+ await call('Network.setBlockedURLs',{urls:[finder]});
+ await evaluate("mobileMaiaNative.invoke('maia_chess/engine','prepareOffline')");
+ status=await evaluate("mobileMaiaNative.invoke('maia_chess/engine','pwaStatus')");assert.equal(status.offlineReady,true);assert.equal(status.scannerOfflineReady,false);assert.ok(status.scannerOfflineError);
+ await call('Network.setBlockedURLs',{urls:[]});
+ await evaluate("mobileMaiaNative.invoke('maia_chess/engine','prepareOffline')");
+ status=await evaluate("mobileMaiaNative.invoke('maia_chess/engine','pwaStatus')");assert.equal(status.offlineReady,true);assert.equal(status.scannerOfflineReady,true);assert.equal(status.scannerOfflineError,null);
  // With the network blocked, cold-navigate each renderer through the real SW.
- await call('Network.enable');await call('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
+ await call('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
  const offline=[];for(const renderer of ['', '&renderer=js']){
   await call('Page.navigate',{url:origin+'/play/app/?qa=scanner-browser&offlineqa=1'+renderer});await pause(250);await ready();
   const compiler=await evaluate('mobileMaiaNative.compiler');assert.equal(compiler,renderer?'dart2js/CanvasKit':'dart2wasm/SkWasm');
@@ -45,7 +66,10 @@ try{
   await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile});await pause(1000);
   const screenshot=await call('Page.captureScreenshot',{format:'png'});await writeFile(join(scratch,'scanner-'+name+'.png'),Buffer.from(screenshot.data,'base64'));
  }
- const result={result:'PASS',browser:'headless Chrome',online,offline,offlineNetworkBlocked:true,ephemeralPhotoDiscarded:true,photosInIndexedDB:false,userProfileTouched:false,physicalIOSAcceptance:false};
+ await call('Input.dispatchMouseEvent',{type:'mousePressed',x:40,y:804,button:'left',clickCount:1});
+ await call('Input.dispatchMouseEvent',{type:'mouseReleased',x:40,y:804,button:'left',clickCount:1});await pause(1200);
+ const settingsShot=await call('Page.captureScreenshot',{format:'png'});await writeFile(join(scratch,'scanner-settings.png'),Buffer.from(settingsShot.data,'base64'));
+ const result={result:'PASS',browser:'headless Chrome',online,offline,offlineNetworkBlocked:true,missingPickerEventRecoveryAndRetry:true,scannerOnlyFailurePreservesOfflinePlay:true,scannerRetryClearsWarning:true,ephemeralPhotoDiscarded:true,photosInIndexedDB:false,userProfileTouched:false,physicalIOSAcceptance:false};
  await writeFile(join(scratch,'scanner-browser-verification.json'),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result));
 }finally{
  for(const ws of sockets)ws.close();chrome.kill('SIGTERM');await new Promise(ok=>{if(chrome.exitCode!==null)ok();else{chrome.once('exit',ok);setTimeout(()=>{chrome.kill('SIGKILL');ok();},3000).unref();}});await new Promise(ok=>server.close(ok));await rm(profile,{recursive:true,force:true});

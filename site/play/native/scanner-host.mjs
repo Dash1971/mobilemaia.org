@@ -11,18 +11,51 @@ export function createScanner(host){
   async function cached(){try{if(!keep||!globalThis.caches)return false;const c=await config(),cache=await caches.open(cacheName);return(await Promise.all(scannerAssets(c).map(a=>cache.match(a.url)))).every(Boolean);}catch{return false;}}
   function cancel(path){const job=active;if(!job||(path&&job.path!==path))return;active=null;job.controller.abort();job.worker?.terminate();clearTimeout(job.timer);job.reject?.(error('scan_canceled'));}
   function discard(path){if(active?.path===path)cancel();const photo=photos.get(path);if(photo){URL.revokeObjectURL(photo.url);photos.delete(path);}}
+  function selectFile(camera,signal){
+    const input=document.createElement('input');
+    input.type='file';input.accept='image/jpeg,image/png,image/webp';if(camera)input.capture='environment';input.style.display='none';document.body.append(input);
+    return new Promise((resolve,reject)=>{
+      let settled=false,returned=false,timer;
+      const foreground=()=>document.visibilityState!=='hidden'&&document.hasFocus();
+      const finish=(file,failure)=>{
+        if(settled)return;settled=true;clearTimeout(timer);
+        removeEventListener('focus',onReturn);removeEventListener('pointerdown',onInteraction,true);removeEventListener('keydown',onInteraction,true);
+        document.removeEventListener('visibilitychange',onVisibility);signal.removeEventListener('abort',onAbort);
+        input.onchange=input.oncancel=input.onerror=null;input.remove();
+        failure?reject(failure):resolve(file);
+      };
+      const onReturn=()=>{
+        if(settled)return;
+        returned=true;clearTimeout(timer);
+        // Like the pinned file_picker web session, allow change/file population
+        // to catch up with Safari's early focus event. Never expire a hidden
+        // picker, and prefer any selected file over interpreting focus as cancel.
+        timer=setTimeout(()=>{
+          if(!foreground())return;
+          finish(input.files?.[0]||null);
+        },1000);
+      };
+      const onVisibility=()=>{if(document.visibilityState==='visible')onReturn();};
+      const onInteraction=()=>{if(returned&&foreground())finish(input.files?.[0]||null);};
+      const onAbort=()=>finish(null);
+      input.onchange=()=>finish(input.files?.[0]||null);input.oncancel=()=>finish(null);
+      input.onerror=()=>finish(null,error('scan_picker_unavailable'));
+      addEventListener('focus',onReturn);addEventListener('pointerdown',onInteraction,true);addEventListener('keydown',onInteraction,true);
+      document.addEventListener('visibilitychange',onVisibility);signal.addEventListener('abort',onAbort,{once:true});
+      if(signal.aborted){onAbort();return;}
+      try{input.click();}catch{finish(null,error('scan_picker_unavailable'));}
+    });
+  }
   async function pick(camera){
-    if(picking||active)return null;picking=true;
-    const input=document.createElement('input');input.type='file';input.accept='image/jpeg,image/png,image/webp';if(camera)input.capture='environment';input.style.display='none';document.body.append(input);
+    if(picking||active)return null;picking=true;pickController=new AbortController();
     try{
-      const blob=await new Promise((resolve,reject)=>{input.onchange=()=>resolve(input.files?.[0]||null);input.oncancel=()=>resolve(null);try{input.click();}catch{reject(error('scan_picker_unavailable'));}});
+      const blob=await selectFile(camera,pickController.signal);
       if(!blob)return null;if(blob.size<1||blob.size>MAX_BYTES)throw error('scan_too_large');
       const [w,h]=dimensions(new Uint8Array(await blob.arrayBuffer()));checkDimensions(w,h);
-      pickController=new AbortController();
       await host.invoke('maia_chess/engine','release');
       const photo=await preparePhoto(blob,pickController.signal);
       const path='/mobile-maia/scan/'+crypto.randomUUID();photos.set(path,photo);return path;
-    }finally{input.remove();picking=false;pickController=null;}
+    }finally{picking=false;pickController=null;}
   }
   async function recognize(path){
     if(active)throw error('scan_read_failed');const photo=photos.get(path);if(!photo)throw error('scan_read_failed');

@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart' as app;
 import 'package:maia_chess/l10n/app_localizations.dart';
+import 'package:maia_chess/browser/settings.dart';
 
 @JS('eval')
 external JSAny? evaluate(JSString code);
@@ -18,9 +19,13 @@ void main() {
   setUp(
     () => js(r'''
     globalThis.scanCalls=[];
+    globalThis.offlineStatus={offlineReady:true,scannerOfflineReady:false,shellReady:true};
+    globalThis.scannerTestFailure=true;globalThis.baseTestFailure=false;
     globalThis.mobileMaiaNative={modelName:'5M',preferencePrefix:'mobileMaiaQa.scanner-widget.',
       scannerPreview:()=> 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=',
       invoke:async(channel,method,args)=>{scanCalls.push(method);
+        if(method==='pwaStatus')return offlineStatus;
+        if(method==='prepareOffline'){if(baseTestFailure)throw new Error('play-download-test');offlineStatus={...offlineStatus,scannerOfflineReady:!scannerTestFailure,scannerOfflineError:scannerTestFailure?'scanner-download-test':null};return null;}
         if(method==='pickBoardScanImage')return '/mobile-maia/scan/test';
         if(method==='scanBoard'){mobileMaiaNative.scanStage?.('reading_pieces');return new Promise((ok,no)=>{globalThis.finishScan=ok;globalThis.failScan=no;});}
         if(method==='cancelBoardScan')globalThis.failScan?.(new Error('scan_canceled'));
@@ -129,6 +134,55 @@ void main() {
         evaluate('scanCalls.includes("discardBoardScanImage")'.toJS)?.dartify(),
         true,
       );
+    },
+  );
+  testWidgets(
+    'scanner-only save failure keeps offline play ready and retry clears the warning',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('en'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: const Scaffold(
+            body: SingleChildScrollView(child: BrowserAppSettings()),
+          ),
+        ),
+      );
+      Future<void> refresh() async {
+        // Flush both JS round trips: save completion, then status refresh.
+        for (var i = 0; i < 3; i++) {
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+          await tester.pump();
+        }
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> save() async {
+        final button = find.text('Check offline files');
+        await tester.ensureVisible(button);
+        await tester.tap(button);
+        await refresh();
+      }
+
+      await refresh();
+      expect(find.text('Ready for offline play and analysis.'), findsOneWidget);
+      expect(
+        find.textContaining('Scanner files have not been saved.'),
+        findsOneWidget,
+      );
+      await save();
+      expect(find.text('Ready for offline play and analysis.'), findsOneWidget);
+      expect(find.textContaining('Scanner download failed.'), findsOneWidget);
+      expect(find.textContaining('Offline setup failed.'), findsNothing);
+      js('scannerTestFailure=false');
+      await save();
+      expect(find.text('Ready for offline board recognition.'), findsOneWidget);
+      expect(find.textContaining('Scanner download failed.'), findsNothing);
+      js('baseTestFailure=true');
+      await save();
+      expect(find.textContaining('Offline setup failed.'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
     },
   );
 }

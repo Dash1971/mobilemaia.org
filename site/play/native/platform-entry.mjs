@@ -10,7 +10,7 @@ const host=globalThis.mobileMaiaNative,standardInvoke=host.invoke;
 const methods=new Set(['prepare','predict','release','samplingMetadata','systemDiagnostics','pwaStatus','prepareOffline']);
 let compatibility;
 let storage;
-let scanner, savingScanner=false;
+let scanner, savingScanner=false, scannerOfflineError=null;
 const getScanner=()=>scanner??=createScanner(host);
 async function invokeBase(channel,method,args){
   if(channel==='storage' && ['initialize','close','reopen'].includes(method)) {
@@ -30,11 +30,15 @@ host.invoke=async(channel,method,args)=>{
     if(['pickBoardScanImage','scanBoard','discardBoardScanImage','cancelBoardScan'].includes(method))return getScanner().invoke(method,args);
     if(method==='prepareOffline') {
       const result=await invokeBase(channel,method,args);
-      try{savingScanner=true;await(await getScanner()).prepareOffline();return result;}finally{savingScanner=false;}
+      scannerOfflineError=null;
+      try{savingScanner=true;await getScanner().prepareOffline();}
+      catch(error){scannerOfflineError=String(error?.message||error).slice(0,2000);}
+      finally{savingScanner=false;}
+      return result;
     }
     if(method==='pwaStatus') {
       const status=await invokeBase(channel,method,args),scannerReady=await(await getScanner()).cached();
-      return {...status,offlineReady:status.offlineReady&&scannerReady,scannerOfflineReady:scannerReady,
+      return {...status,scannerOfflineReady:scannerReady,scannerOfflineError:scannerReady?null:scannerOfflineError,scannerSaving:savingScanner,
         phase:savingScanner?'Saving board scanner…':status.phase};
     }
   }

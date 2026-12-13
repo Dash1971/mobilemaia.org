@@ -13,7 +13,7 @@ KEYS = set('''installAndOffline installTitle installHelp ok preparingOffline
 offlineReady shellReady savePrompt installed standaloneHelp offlinePlay
 checkOfflineFiles saveOffline downloadHelp updateReady offlineError technicalDetails
 systemColorsUnavailable savingApp savingStockfish maiaReady initializingMaia
-downloadingMaia savingScanner storageAnotherWindow storageUnavailable'''.split())
+downloadingMaia savingScanner offlineScanner scannerReady scannerNotSaved scannerOfflineError storageAnotherWindow storageUnavailable'''.split())
 
 
 def catalogs():

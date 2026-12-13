@@ -63,7 +63,7 @@ worker, models and dispatch are unchanged. Before image decode/read, the Maia
 worker is released; the normal app lifecycle prepares it again when needed.
 The scanner worker terminates on success, error, Back/cancel or a 90-second
 job deadline. Asset downloads have a 60-second deadline; configuration has 15
-seconds. Failed/corrupt/quota-limited downloads cannot count as an offline save.
+seconds. Failed/corrupt/quota-limited scanner downloads cannot count as scanner-ready; their warning does not undo a successful offline play/analysis save.
 
 The recipe is `tools/build_scanner_runtime.py`, with the exact ORT source,
 Emscripten, operator list and loader cleanup recorded in its package manifest.
@@ -77,8 +77,7 @@ Save for offline use additionally saves both scanner models and runtime into
 `mobile-maia-scanner-v1`. Each asset is size/SHA-256 verified before use/cache;
 a corrupt entry is evicted. The scanner config, JS modules, runtime loader and
 notices are included in the hash-checked shell. Runtime Wasm/model bytes remain
-outside that shell and enter the scanner cache explicitly. Offline-ready status
-requires both the existing engines and scanner assets. The browser-only saving
+outside that shell and enter the scanner cache explicitly. Offline play/analysis readiness depends on the existing shell and engines. Scanner readiness and download failures appear separately, so missing scanner files do not invalidate existing offline games/analysis. The same save/check button retries scanner downloads. The browser-only saving
 phase/help text is translated in all ten app languages. Old game files/settings
 are untouched; safe service-worker activation still waits for open games/tabs.
 
@@ -124,3 +123,34 @@ contains only verified runtime assets. Every published file was downloaded
 anonymously and size/SHA-256 verified before cleaning the task's Linux build
 export, SDK and intermediates. The scanner website remains undeployed pending
 owner review and merge. CI repeats the build/integration gates on the PR.
+
+
+## Review corrections — 13 December 2026
+
+Claude’s first two review points are addressed in this same website PR. Play and
+analysis retain their existing offline-ready contract. Scanner-only download
+errors are bounded diagnostic details behind a separately translated scanner
+warning; retries clear that warning. Settings shows play and scanner readiness
+separately in all ten languages, including while scanner saving is in progress.
+A base shell/engine failure still rejects the save and uses its existing error UI.
+
+The chooser completes its original promise on cancel/change, page exit, or a
+foreground-return fallback. Like the pinned `file_picker` web session, it gives
+Safari’s focus-before-change ordering a grace period and checks for selected
+files before treating focus as dismissal. This adapter uses one second and also
+checks page visibility/focus; it does not run a timeout while the picker stays
+open. A return-page pointer/key interaction can settle a missed cancel sooner.
+All finish paths remove handlers, visibility/focus/interaction listeners and
+timers, then remove the input before photo decoding. Late callbacks are ignored.
+Tests cover missing events and retry, delayed change, already populated files,
+background camera return, hidden/unfocused guards and pagehide cleanup.
+Physical iPhone cancel/retry and rotation acceptance remains pending.
+
+No model/runtime binary, app-source pin, saved-game format or Android source is
+changed by these corrections. The website remains unmerged and undeployed for
+owner review. The shell budget remains 40 MiB.
+
+The [review-fix verification](pwa-board-scanner-review-2026-12-13/verification.json)
+records the targeted Flutter/JS checks, real-browser missing-event recovery and
+scanner-only failure/retry, both offline renderers, phone Settings inspection,
+current shell budget and completed local cleanup.

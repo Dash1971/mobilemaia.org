@@ -25,7 +25,11 @@
     "downloadingMaia": "Downloading and checking Maia and its runtime…",
     "storageAnotherWindow": "Mobile Maia is open in another window. Close that window, then retry here. This protects your saved games.",
     "storageUnavailable": "Browser storage could not be opened. Check that storage is allowed and there is free space, then retry. Your existing games have not been cleared.",
-    "savingScanner": "Saving board scanner…"
+    "savingScanner": "Saving board scanner…",
+    "offlineScanner": "Offline board scanner",
+    "scannerReady": "Ready for offline board recognition.",
+    "scannerNotSaved": "Scanner files have not been saved. Use Save for offline use or Check offline files to download them.",
+    "scannerOfflineError": "Scanner download failed. Offline play and analysis are still saved; check your connection and storage, then retry."
   },
   "ja": {
     "installAndOffline": "インストールとオフライン利用",
@@ -53,7 +57,11 @@
     "downloadingMaia": "Maiaとランタイムをダウンロード・検証中…",
     "storageAnotherWindow": "Mobile Maiaは別のウィンドウで開いています。保存済みの棋譜を保護するため、そのウィンドウを閉じてから、こちらで再試行してください。",
     "storageUnavailable": "ブラウザーの保存領域を開けませんでした。保存が許可されていることと空き容量を確認して、再試行してください。既存の棋譜は消去していません。",
-    "savingScanner": "盤面スキャナーを保存中…"
+    "savingScanner": "盤面スキャナーを保存中…",
+    "offlineScanner": "オフライン盤面認識",
+    "scannerReady": "オフラインで盤面認識を利用できます。",
+    "scannerNotSaved": "盤面認識用ファイルは未保存です。「オフライン用に保存」または「オフライン用ファイルを確認」でダウンロードしてください。",
+    "scannerOfflineError": "盤面認識用ファイルのダウンロードに失敗しました。対局と解析用ファイルは保存済みです。通信環境と空き容量を確認し、再試行してください。"
   },
   "de": {
     "installAndOffline": "Installation und Offline-Nutzung",
@@ -81,7 +89,11 @@
     "downloadingMaia": "Maia und die Laufzeit werden heruntergeladen und geprüft…",
     "storageAnotherWindow": "Mobile Maia ist in einem anderen Fenster geöffnet. Schließe es und versuche es hier erneut. So bleiben deine gespeicherten Partien geschützt.",
     "storageUnavailable": "Der Browserspeicher konnte nicht geöffnet werden. Prüfe die Speicherberechtigung und den freien Platz und versuche es erneut. Deine bisherigen Partien wurden nicht gelöscht.",
-    "savingScanner": "Brettscanner wird gespeichert…"
+    "savingScanner": "Brettscanner wird gespeichert…",
+    "offlineScanner": "Offline-Brettscanner",
+    "scannerReady": "Bereit für die Offline-Bretterkennung.",
+    "scannerNotSaved": "Die Scanner-Dateien sind noch nicht gespeichert. Lade sie über „Für Offline-Nutzung speichern“ oder „Offline-Dateien prüfen“ herunter.",
+    "scannerOfflineError": "Scanner-Download fehlgeschlagen. Offline-Spiel und Analyse sind weiterhin gespeichert. Prüfe Verbindung und Speicherplatz und versuche es erneut."
   },
   "es": {
     "installAndOffline": "Instalación y uso sin conexión",
@@ -109,7 +121,11 @@
     "downloadingMaia": "Descargando y comprobando Maia y su entorno de ejecución…",
     "storageAnotherWindow": "Mobile Maia está abierto en otra ventana. Ciérrala y vuelve a intentarlo aquí para proteger tus partidas guardadas.",
     "storageUnavailable": "No se pudo abrir el almacenamiento del navegador. Comprueba que esté permitido y haya espacio libre, y vuelve a intentarlo. Tus partidas existentes no se han borrado.",
-    "savingScanner": "Guardando el escáner del tablero…"
+    "savingScanner": "Guardando el escáner del tablero…",
+    "offlineScanner": "Escáner de tablero sin conexión",
+    "scannerReady": "Listo para reconocer tableros sin conexión.",
+    "scannerNotSaved": "Los archivos del escáner no están guardados. Descárgalos con «Guardar para usar sin conexión» o «Comprobar archivos sin conexión».",
+    "scannerOfflineError": "Falló la descarga del escáner. El juego y el análisis sin conexión siguen guardados; comprueba la conexión y el espacio disponible y vuelve a intentarlo."
   },
   "fr": {
     "installAndOffline": "Installation et utilisation hors ligne",
@@ -137,7 +153,11 @@
     "downloadingMaia": "Téléchargement et vérification de Maia et de son environnement d’exécution…",
     "storageAnotherWindow": "Mobile Maia est ouvert dans une autre fenêtre. Fermez-la puis réessayez ici pour protéger vos parties enregistrées.",
     "storageUnavailable": "Impossible d’ouvrir le stockage du navigateur. Vérifiez qu’il est autorisé et qu’il reste de la place, puis réessayez. Vos parties existantes n’ont pas été effacées.",
-    "savingScanner": "Enregistrement du scanner d’échiquier…"
+    "savingScanner": "Enregistrement du scanner d’échiquier…",
+    "offlineScanner": "Scanner d’échiquier hors ligne",
+    "scannerReady": "Prêt pour la reconnaissance hors ligne.",
+    "scannerNotSaved": "Les fichiers du scanner ne sont pas enregistrés. Téléchargez-les avec « Enregistrer pour une utilisation hors ligne » ou « Vérifier les fichiers hors ligne ».",
+    "scannerOfflineError": "Le téléchargement du scanner a échoué. Le jeu et l’analyse hors ligne restent enregistrés. Vérifiez la connexion et l’espace disponible, puis réessayez."
   },
   "hi": {
     "installAndOffline": "इंस्टॉल और ऑफ़लाइन उपयोग",
@@ -165,7 +185,11 @@
     "downloadingMaia": "Maia और उसका रनटाइम डाउनलोड और जाँचे जा रहे हैं…",
     "storageAnotherWindow": "Mobile Maia दूसरी विंडो में खुला है। सहेजी गई बाज़ियों को सुरक्षित रखने के लिए उसे बंद करें, फिर यहाँ दोबारा प्रयास करें।",
     "storageUnavailable": "ब्राउज़र का स्टोरेज नहीं खुल सका। जाँचें कि स्टोरेज की अनुमति है और खाली जगह है, फिर दोबारा प्रयास करें। आपकी मौजूदा बाज़ियाँ मिटाई नहीं गई हैं।",
-    "savingScanner": "बोर्ड स्कैनर सहेजा जा रहा है…"
+    "savingScanner": "बोर्ड स्कैनर सहेजा जा रहा है…",
+    "offlineScanner": "ऑफ़लाइन बोर्ड स्कैनर",
+    "scannerReady": "ऑफ़लाइन बोर्ड पहचान के लिए तैयार है।",
+    "scannerNotSaved": "स्कैनर की फ़ाइलें सहेजी नहीं गई हैं। उन्हें डाउनलोड करने के लिए ऑफ़लाइन उपयोग के लिए सहेजें या ऑफ़लाइन फ़ाइलें जाँचें चुनें।",
+    "scannerOfflineError": "स्कैनर डाउनलोड विफल हुआ। ऑफ़लाइन खेल और विश्लेषण की फ़ाइलें सुरक्षित हैं; कनेक्शन और खाली जगह जाँचकर फिर कोशिश करें।"
   },
   "ko": {
     "installAndOffline": "설치 및 오프라인 사용",
@@ -193,7 +217,11 @@
     "downloadingMaia": "Maia와 런타임을 다운로드하고 확인하는 중…",
     "storageAnotherWindow": "Mobile Maia가 다른 창에 열려 있습니다. 저장된 대국을 보호하기 위해 해당 창을 닫은 뒤 여기서 다시 시도하세요.",
     "storageUnavailable": "브라우저 저장소를 열 수 없습니다. 저장소 사용이 허용되고 여유 공간이 있는지 확인한 뒤 다시 시도하세요. 기존 대국은 삭제되지 않았습니다.",
-    "savingScanner": "체스판 스캐너 저장 중…"
+    "savingScanner": "체스판 스캐너 저장 중…",
+    "offlineScanner": "오프라인 체스판 스캐너",
+    "scannerReady": "오프라인 체스판 인식 준비가 완료되었습니다.",
+    "scannerNotSaved": "스캐너 파일이 저장되지 않았습니다. 오프라인 사용을 위해 저장 또는 오프라인 파일 확인을 눌러 다운로드하세요.",
+    "scannerOfflineError": "스캐너 다운로드에 실패했습니다. 오프라인 대국과 분석 파일은 저장되어 있습니다. 연결과 저장 공간을 확인한 뒤 다시 시도하세요."
   },
   "pt": {
     "installAndOffline": "Instalação e uso offline",
@@ -221,7 +249,11 @@
     "downloadingMaia": "Baixando e verificando Maia e seu ambiente de execução…",
     "storageAnotherWindow": "O Mobile Maia está aberto em outra janela. Feche-a e tente novamente aqui para proteger suas partidas salvas.",
     "storageUnavailable": "Não foi possível abrir o armazenamento do navegador. Verifique se ele está permitido e se há espaço livre e tente novamente. Suas partidas existentes não foram apagadas.",
-    "savingScanner": "Salvando o leitor de tabuleiro…"
+    "savingScanner": "Salvando o leitor de tabuleiro…",
+    "offlineScanner": "Scanner de tabuleiro offline",
+    "scannerReady": "Pronto para reconhecer tabuleiros offline.",
+    "scannerNotSaved": "Os arquivos do scanner não foram salvos. Baixe-os usando Salvar para uso offline ou Verificar arquivos offline.",
+    "scannerOfflineError": "O download do scanner falhou. O jogo e a análise offline continuam salvos; verifique a conexão e o espaço disponível e tente novamente."
   },
   "ru": {
     "installAndOffline": "Установка и работа без интернета",
@@ -249,7 +281,11 @@
     "downloadingMaia": "Загрузка и проверка Maia и среды выполнения…",
     "storageAnotherWindow": "Mobile Maia открыта в другом окне. Закройте его и повторите попытку здесь, чтобы защитить сохранённые партии.",
     "storageUnavailable": "Не удалось открыть хранилище браузера. Проверьте разрешение на хранение и свободное место и повторите попытку. Ваши существующие партии не удалены.",
-    "savingScanner": "Сохранение сканера доски…"
+    "savingScanner": "Сохранение сканера доски…",
+    "offlineScanner": "Сканер доски без интернета",
+    "scannerReady": "Всё готово для распознавания доски без интернета.",
+    "scannerNotSaved": "Файлы сканера ещё не сохранены. Загрузите их кнопкой сохранения или проверки файлов для работы без интернета.",
+    "scannerOfflineError": "Не удалось загрузить сканер. Файлы для игры и анализа без интернета сохранены. Проверьте соединение и свободное место и повторите попытку."
   },
   "zh": {
     "installAndOffline": "安装与离线使用",
@@ -277,6 +313,10 @@
     "downloadingMaia": "正在下载并校验 Maia 及其运行时…",
     "storageAnotherWindow": "Mobile Maia 已在另一个窗口中打开。请关闭该窗口后在此重试，以保护已保存的对局。",
     "storageUnavailable": "无法打开浏览器存储。请确认已允许存储并有足够空间，然后重试。现有对局未被清除。",
-    "savingScanner": "正在保存棋盘扫描器…"
+    "savingScanner": "正在保存棋盘扫描器…",
+    "offlineScanner": "离线棋盘扫描",
+    "scannerReady": "已可离线识别棋盘。",
+    "scannerNotSaved": "尚未保存扫描文件。请点击“保存以供离线使用”或“检查离线文件”进行下载。",
+    "scannerOfflineError": "扫描文件下载失败。离线对弈和分析文件仍已保存；请检查网络连接和存储空间后重试。"
   }
 }

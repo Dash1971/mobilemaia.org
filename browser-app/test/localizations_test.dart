@@ -69,6 +69,10 @@ void main() {
       expect(strings.phase('unexpected protocol value'), strings.preparingOffline);
       expect(strings.offlineError, isNot(startsWith('Offline setup failed')));
       expect(strings.technicalDetails, isNot('Technical details'));
+      expect(strings.offlineScanner, isNot('Offline board scanner'));
+      expect(strings.scannerReady, isNot('Ready for offline board recognition.'));
+      expect(strings.scannerNotSaved, isNot(startsWith('Scanner files have not been saved.')));
+      expect(strings.scannerOfflineError, isNot(startsWith('Scanner download failed.')));
     }
   });
 }

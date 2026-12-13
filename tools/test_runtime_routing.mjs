@@ -20,14 +20,14 @@ for(const ua of [android,chromium,'Firefox/143'])assert.equal(usesWebKitCompatib
 assert.equal(usesWebKitCompatibility('dart2js/CanvasKit',safari),true);
 assert.equal(usesWebKitCompatibility(undefined,safari),false);
 assert.equal(usesWebKitCompatibility('dart2js/CanvasKit',safari.replace('Version/16.6','CriOS/140.0')),true);
-const calls=[],imports=[];
-const host={compiler:'dart2wasm/SkWasm',invoke:async(...args)=>{calls.push(['standard',...args]);return 'standard';}};
+const calls=[],imports=[];let scannerReady=true,scannerFailure=false,baseFailure=false;
+const host={compiler:'dart2wasm/SkWasm',invoke:async(...args)=>{calls.push(['standard',...args]);if(baseFailure&&args[1]==='prepareOffline')throw new Error('base-save-failed');return args[1]==='pwaStatus'?{offlineReady:true,phase:'Ready for offline play and analysis.'}:'standard';}};
 const navigator={userAgent:safari};
 const context=vm.createContext({URL,Set,navigator,mobileMaiaNative:host});
 const route=new vm.SourceTextModule(await readFile(new URL('runtime-route.mjs',root),'utf8'),{context});await route.link(()=>{});await route.evaluate();
 const standard=new vm.SyntheticModule(['stockfishBytes'],function(){this.setExport('stockfishBytes',()=>{});},{context});await standard.link(()=>{});await standard.evaluate();
-const compat=new vm.SyntheticModule(['createCompatibility'],function(){this.setExport('createCompatibility',()=>({invoke:async(...args)=>{calls.push(['compat',...args]);return 'compat';}}));},{context});await compat.link(()=>{});await compat.evaluate();
-const scanner=new vm.SyntheticModule(['createScanner'],function(){this.setExport('createScanner',()=>({async prepareOffline(){calls.push(['scanner-offline']);},async cached(){return true;},async invoke(method){calls.push(['scanner',method]);return 'scanner';}}));},{context});await scanner.link(()=>{});await scanner.evaluate();
+const compat=new vm.SyntheticModule(['createCompatibility'],function(){this.setExport('createCompatibility',()=>({invoke:async(...args)=>{calls.push(['compat',...args]);return args[0]==='pwaStatus'?{offlineReady:true,phase:'Ready for offline play and analysis.'}:'compat';}}));},{context});await compat.link(()=>{});await compat.evaluate();
+const scanner=new vm.SyntheticModule(['createScanner'],function(){this.setExport('createScanner',()=>({async prepareOffline(){calls.push(['scanner-offline']);if(scannerFailure)throw new Error('scanner-save-failed');},async cached(){return scannerReady;},async invoke(method){calls.push(['scanner',method]);return 'scanner';}}));},{context});await scanner.link(()=>{});await scanner.evaluate();
 const entry=new vm.SourceTextModule(await readFile(new URL('platform-entry.mjs',root),'utf8'),{context,
  initializeImportMeta:meta=>{meta.url='https://mobilemaia.org/play/native/platform-entry.mjs?v=hash';},
  importModuleDynamically:async url=>{imports.push(url);if(url.includes('runtime-route'))return route;if(url.includes('platform-compat'))return compat;if(url.includes('scanner-host'))return scanner;if(url.includes('platform.mjs'))return standard;throw new Error(url);}});
@@ -46,3 +46,17 @@ assert.equal(await host.invoke('maia_chess/sound_effect','release'),'standard');
 assert.equal(imports.filter(url=>url.includes('platform-compat')).length,1);
 assert.ok(imports.every(url=>url.endsWith('?v=hash')));
 console.log('PASS: Android/Chromium/Flutter Wasm retain standard dispatch; WebKit+JS alone loads compatibility; prior standard adapter body, worker and CPU loader hashes unchanged.');
+
+// Scanner files are additive: existing offline play remains ready even before
+// they are saved, and a scanner-only failure has a separate, retryable warning.
+for(const [compiler,ua] of [['dart2wasm/SkWasm',android],['dart2js/CanvasKit',safari]]){
+ host.compiler=compiler;navigator.userAgent=ua;scannerReady=false;scannerFailure=true;
+ const result=await host.invoke('maia_chess/engine','prepareOffline');assert.equal(result,ua===safari?'compat':'standard');
+ // The compatibility stub must also report actual ready play/analysis.
+ const status=await host.invoke('maia_chess/engine','pwaStatus');assert.equal(status.offlineReady,true);assert.equal(status.scannerOfflineReady,false);assert.match(status.scannerOfflineError,/scanner-save-failed/);
+ scannerFailure=false;await host.invoke('maia_chess/engine','prepareOffline');scannerReady=true;
+ const ready=await host.invoke('maia_chess/engine','pwaStatus');assert.equal(ready.offlineReady,true);assert.equal(ready.scannerOfflineReady,true);assert.equal(ready.scannerOfflineError,null);
+}
+host.compiler='dart2wasm/SkWasm';baseFailure=true;const before=calls.filter(c=>c[0]==='scanner-offline').length;
+await assert.rejects(host.invoke('maia_chess/engine','prepareOffline'),/base-save-failed/);assert.equal(calls.filter(c=>c[0]==='scanner-offline').length,before);
+console.log('PASS: independent offline play/scanner readiness, scanner-only warnings and retry clearing on both routes; base save failures remain failures.');

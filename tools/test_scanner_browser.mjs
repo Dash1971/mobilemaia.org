@@ -72,5 +72,9 @@ try{
  const result={result:'PASS',browser:'headless Chrome',online,offline,offlineNetworkBlocked:true,missingPickerEventRecoveryAndRetry:true,scannerOnlyFailurePreservesOfflinePlay:true,scannerRetryClearsWarning:true,ephemeralPhotoDiscarded:true,photosInIndexedDB:false,userProfileTouched:false,physicalIOSAcceptance:false};
  await writeFile(join(scratch,'scanner-browser-verification.json'),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result));
 }finally{
- for(const ws of sockets)ws.close();chrome.kill('SIGTERM');await new Promise(ok=>{if(chrome.exitCode!==null)ok();else{chrome.once('exit',ok);setTimeout(()=>{chrome.kill('SIGKILL');ok();},3000).unref();}});await new Promise(ok=>server.close(ok));await rm(profile,{recursive:true,force:true});
+ for(const ws of sockets)ws.close();chrome.kill('SIGTERM');await new Promise(ok=>{if(chrome.exitCode!==null)ok();else{chrome.once('exit',ok);setTimeout(()=>{chrome.kill('SIGKILL');ok();},3000).unref();}});await new Promise(ok=>server.close(ok));
+ // Chrome subprocesses can finish profile writes just after the main process
+ // exits on Linux. Retry only this disposable profile; a lasting failure still
+ // fails CI instead of hiding incomplete cleanup or an earlier assertion.
+ await rm(profile,{recursive:true,force:true,maxRetries:10,retryDelay:100});
 }

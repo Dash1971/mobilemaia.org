@@ -30,5 +30,11 @@
     "freeBytesAfter": 73052254208,
     "retained": "website source/pins and compact verification only; shared SDK/dependency caches and Android sources untouched",
     "processes": "owned headless profile removed, Chrome and HTTP server stopped by test finally; no remote build in this follow-up"
+  },
+  "ciFirstAttempt": {
+    "run": 49080858224,
+    "functionalChecks": "PASS: 12 browser widget tests, real missing-picker-event recovery/retry, scanner-only failure/retry and both offline renderers",
+    "cleanupFailure": "ENOTEMPTY after Chrome main process exit while subprocess profile writes finished",
+    "correction": "bounded Node rm retries on the task-owned disposable profile; cleanup errors still fail CI; no product/runtime changes"
   }
 }

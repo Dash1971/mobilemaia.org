@@ -1,0 +1,7 @@
+00:00 +0: loading /Users/da/Documents/ChatGPT/Mobile Maia/mobilemaia-site/.scratch/pwa-camera-handoff-20261216/app/test/scanner_flow_test.dart
+00:00 +0: native scan dialog updates editor pieces/orientation and preserves position metadata for analysis
+00:03 +1: Back cancels the browser job and late failures do not cover the editor
+00:04 +2: no-board failure keeps the native photo/error dialog until Close
+00:06 +3: scanner-only save failure keeps offline play ready and retry clears the warning
+00:07 +4: Back from an editor with a pending picker releases the shared scanner for retry
+00:11 +5: All tests passed!

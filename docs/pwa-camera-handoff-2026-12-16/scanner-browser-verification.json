@@ -1,0 +1,103 @@
+{
+  "result": "PASS",
+  "browser": "headless Chrome",
+  "online": [
+    {
+      "name": "screenshot.png",
+      "ms": 1108,
+      "placement": "8/1k6/4n2p/4P2P/N2P4/3R3P/3N4/2KR4",
+      "whiteAtBottom": true
+    },
+    {
+      "name": "book-photo.png",
+      "ms": 349,
+      "placement": "8/1k6/4n2p/4P2P/N2P4/3R3P/3N4/2KR4",
+      "whiteAtBottom": true
+    },
+    {
+      "name": "book-photo-sideways.png",
+      "ms": 404,
+      "placement": "r3k3/2p1p1Br/pp6/3n1P1p/P4n2/5N1P/R2K2B1/4R3",
+      "whiteAtBottom": true
+    }
+  ],
+  "offline": [
+    {
+      "compiler": "dart2wasm/SkWasm",
+      "name": "book-photo.png",
+      "ms": 1805,
+      "placement": "8/1k6/4n2p/4P2P/N2P4/3R3P/3N4/2KR4",
+      "whiteAtBottom": true
+    },
+    {
+      "compiler": "dart2js/CanvasKit",
+      "name": "book-photo.png",
+      "ms": 1827,
+      "placement": "8/1k6/4n2p/4P2P/N2P4/3R3P/3N4/2KR4",
+      "whiteAtBottom": true
+    }
+  ],
+  "offlineNetworkBlocked": true,
+  "delayedCameraSelectionSurvivesFocus": true,
+  "missingPickerEventRecoveryAndRetry": true,
+  "scannerStageDiagnostics": {
+    "phase": "complete",
+    "source": "library",
+    "elapsedMs": 3452,
+    "events": [
+      {
+        "event": "picking",
+        "elapsedMs": 0
+      },
+      {
+        "event": "picker-selected",
+        "elapsedMs": 685
+      },
+      {
+        "event": "preparing-photo",
+        "elapsedMs": 685
+      },
+      {
+        "event": "photo-ready",
+        "elapsedMs": 1627
+      },
+      {
+        "event": "scanner-start",
+        "elapsedMs": 1630
+      },
+      {
+        "event": "loading_scanner",
+        "elapsedMs": 1651
+      },
+      {
+        "event": "finding_board",
+        "elapsedMs": 2142
+      },
+      {
+        "event": "preparing_board",
+        "elapsedMs": 2659
+      },
+      {
+        "event": "reading_pieces",
+        "elapsedMs": 2739
+      },
+      {
+        "event": "complete",
+        "elapsedMs": 3452
+      }
+    ],
+    "error": null,
+    "previousInterruptedPick": null,
+    "page": {
+      "startedAt": 1797419356943.6,
+      "navigation": "navigate",
+      "wasDiscarded": false
+    }
+  },
+  "scannerOnlyFailurePreservesOfflinePlay": true,
+  "scannerRetryClearsWarning": true,
+  "ephemeralPhotoDiscarded": true,
+  "photosInIndexedDB": false,
+  "userProfileTouched": false,
+  "physicalIOSAcceptance": false
+}

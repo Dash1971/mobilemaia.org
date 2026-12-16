@@ -20,13 +20,14 @@ void main() {
     () => js(r'''
     globalThis.scanCalls=[];
     globalThis.offlineStatus={offlineReady:true,scannerOfflineReady:false,shellReady:true};
-    globalThis.scannerTestFailure=true;globalThis.baseTestFailure=false;
+    globalThis.scannerTestFailure=true;globalThis.baseTestFailure=false;globalThis.deferPicker=false;globalThis.finishPick=null;
     globalThis.mobileMaiaNative={modelName:'5M',preferencePrefix:'mobileMaiaQa.scanner-widget.',
       scannerPreview:()=> 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=',
       invoke:async(channel,method,args)=>{scanCalls.push(method);
         if(method==='pwaStatus')return offlineStatus;
         if(method==='prepareOffline'){if(baseTestFailure)throw new Error('play-download-test');offlineStatus={...offlineStatus,scannerOfflineReady:!scannerTestFailure,scannerOfflineError:scannerTestFailure?'scanner-download-test':null};return null;}
-        if(method==='pickBoardScanImage')return '/mobile-maia/scan/test';
+        if(method==='pickBoardScanImage'){if(globalThis.deferPicker)return new Promise(ok=>globalThis.finishPick=ok);return '/mobile-maia/scan/test';}
+        if(method==='cancelBoardScanPick')globalThis.finishPick?.(null);
         if(method==='scanBoard'){mobileMaiaNative.scanStage?.('reading_pieces');return new Promise((ok,no)=>{globalThis.finishScan=ok;globalThis.failScan=no;});}
         if(method==='cancelBoardScan')globalThis.failScan?.(new Error('scan_canceled'));
         return null;},files:{get:()=>null,keys:()=>[],put:()=>{},remove:()=>{},batch:async()=>null}};
@@ -152,7 +153,9 @@ void main() {
       Future<void> refresh() async {
         // Flush both JS round trips: save completion, then status refresh.
         for (var i = 0; i < 3; i++) {
-          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 10)),
+          );
           await tester.pump();
         }
         await tester.pumpAndSettle();
@@ -182,6 +185,54 @@ void main() {
       js('baseTestFailure=true');
       await save();
       expect(find.textContaining('Offline setup failed.'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+  testWidgets(
+    'Back from an editor with a pending picker releases the shared scanner for retry',
+    (tester) async {
+      js('deferPicker=true');
+      final navigator = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(
+        MaterialApp(
+          navigatorKey: navigator,
+          locale: const Locale('en'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: const Scaffold(body: Text('Home test')),
+        ),
+      );
+      void open() => navigator.currentState!.push<void>(
+        MaterialPageRoute(
+          builder: (_) =>
+              app.BoardEditorPage(initialFen: start, onAnalyze: (_) async {}),
+        ),
+      );
+      open();
+      await tester.pumpAndSettle();
+      await begin(tester);
+      expect(find.byType(app.BoardScanDialog), findsNothing);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        evaluate('scanCalls.includes("cancelBoardScanPick")'.toJS)?.dartify(),
+        true,
+      );
+      js('deferPicker=false');
+      open();
+      await tester.pumpAndSettle();
+      await begin(tester);
+      expect(find.byType(app.BoardScanDialog), findsOneWidget);
+      js('finishScan({placement:"$placement",whiteAtBottom:true})');
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(app.BoardScanDialog), findsNothing);
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );

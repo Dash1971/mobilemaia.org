@@ -18,7 +18,9 @@ class _BrowserAppSettingsState extends State<BrowserAppSettings> {
   Map<dynamic, dynamic> _status = {};
   bool _saving = false;
   bool _refreshing = false;
+  bool _checkingUpdates = false;
   String? _error;
+  String? _updateError;
   @override
   void initState() {
     super.initState();
@@ -87,6 +89,114 @@ class _BrowserAppSettingsState extends State<BrowserAppSettings> {
     }
   }
 
+  Future<void> _checkUpdates() async {
+    setState(() {
+      _checkingUpdates = true;
+      _updateError = null;
+    });
+    try {
+      final status = await BrowserMaiaChannel().invokeMethod<Map>(
+        'pwaCheckForUpdates',
+      );
+      if (mounted) setState(() => _status = {..._status, ...?status});
+    } catch (error) {
+      if (mounted) setState(() => _updateError = '$error');
+    } finally {
+      if (mounted) setState(() => _checkingUpdates = false);
+    }
+  }
+
+  Widget _updates(BrowserStrings strings) {
+    final running = _status['runningBuild'] as Map?;
+    final latest = _status['latestBuild'] as Map?;
+    final checking = _checkingUpdates || _status['checkingUpdates'] == true;
+    final downloading = _status['preparing'] == true;
+    final ready = _status['updating'] == true;
+    final rawError = _updateError ?? _status['updateError'] as String?;
+    final failed = rawError?.isNotEmpty == true;
+    final available =
+        latest != null &&
+        running != null &&
+        latest['websiteRevision'] != running['websiteRevision'];
+    String version(Map? info) {
+      final revision = info?['websiteRevision'] as String?;
+      if (revision == null || revision.length < 8)
+        return strings.versionUnavailable;
+      return '${info?['version']} · ${strings.webBuild} ${revision.substring(0, 8)}';
+    }
+
+    final message = checking
+        ? strings.checkingUpdates
+        : ready
+        ? strings.updateReady
+        : failed
+        ? strings.updateCheckFailed
+        : downloading
+        ? strings.updateDownloading
+        : available
+        ? strings.updateAvailable
+        : _status['updateChecked'] == true
+        ? strings.upToDate
+        : strings.updateCheckPrompt;
+    return Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ListTile(
+            leading: const Icon(Icons.system_update),
+            title: Text(
+              strings.versionAndUpdates,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
+          const Divider(height: 1),
+          ListTile(
+            title: Text(strings.runningVersion),
+            subtitle: SelectableText(version(running)),
+          ),
+          if (latest != null && available)
+            ListTile(
+              title: Text(strings.latestVersion),
+              subtitle: Text(version(latest)),
+            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+            child: Text(message),
+          ),
+          if (checking || downloading)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: LinearProgressIndicator(
+                value: downloading && !checking
+                    ? (_status['updateProgress'] as num?)
+                          ?.clamp(0, 1)
+                          .toDouble()
+                    : null,
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            child: OutlinedButton.icon(
+              onPressed: checking ? null : _checkUpdates,
+              icon: const Icon(Icons.refresh),
+              label: Text(strings.checkUpdates),
+            ),
+          ),
+          if (failed)
+            ExpansionTile(
+              title: Text(strings.technicalDetails),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: SelectableText(rawError!),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = BrowserStrings.of(context);
@@ -105,93 +215,96 @@ class _BrowserAppSettingsState extends State<BrowserAppSettings> {
         : _status['shellReady'] == true
         ? strings.shellReady
         : strings.savePrompt;
-    return Card(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ListTile(
-            leading: const Icon(Icons.install_mobile),
-            title: Text(
-              strings.installAndOffline,
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
-          ),
-          const Divider(height: 1),
-          ListTile(
-            title: Text(
-              _status['installed'] == true
-                  ? strings.installed
-                  : strings.installTitle,
-            ),
-            subtitle: Text(strings.standaloneHelp),
-            trailing: _status['installed'] == true
-                ? const Icon(Icons.check)
-                : null,
-            onTap: _status['installed'] == true ? null : _install,
-          ),
-          ListTile(title: Text(strings.offlinePlay), subtitle: Text(text)),
-          ListTile(
-            title: Text(strings.offlineScanner),
-            subtitle: Text(
-              savingScanner
-                  ? strings.savingScanner
-                  : scannerOffline
-                  ? strings.scannerReady
-                  : scannerError?.isNotEmpty == true
-                  ? strings.scannerOfflineError
-                  : strings.scannerNotSaved,
-            ),
-          ),
-          if (_saving)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: LinearProgressIndicator(value: progress),
-            ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-            child: OutlinedButton.icon(
-              onPressed: _saving ? null : _save,
-              icon: Icon(
-                offline ? Icons.refresh : Icons.download_for_offline_outlined,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _updates(strings),
+        Card(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.install_mobile),
+                title: Text(
+                  strings.installAndOffline,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
               ),
-              label: Text(
-                offline ? strings.checkOfflineFiles : strings.saveOffline,
+              const Divider(height: 1),
+              ListTile(
+                title: Text(
+                  _status['installed'] == true
+                      ? strings.installed
+                      : strings.installTitle,
+                ),
+                subtitle: Text(strings.standaloneHelp),
+                trailing: _status['installed'] == true
+                    ? const Icon(Icons.check)
+                    : null,
+                onTap: _status['installed'] == true ? null : _install,
               ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: Text(strings.downloadHelp),
-          ),
-          if (_status['updating'] == true)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              child: Text(strings.updateReady),
-            ),
-          if (error != null || scannerError?.isNotEmpty == true) ...[
-            if (error != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: Text(strings.offlineError),
+              ListTile(title: Text(strings.offlinePlay), subtitle: Text(text)),
+              ListTile(
+                title: Text(strings.offlineScanner),
+                subtitle: Text(
+                  savingScanner
+                      ? strings.savingScanner
+                      : scannerOffline
+                      ? strings.scannerReady
+                      : scannerError?.isNotEmpty == true
+                      ? strings.scannerOfflineError
+                      : strings.scannerNotSaved,
+                ),
               ),
-            // Runtime errors are diagnostic details, not untranslated UI copy.
-            ExpansionTile(
-              title: Text(strings.technicalDetails),
-              children: [
+              if (_saving)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  child: SelectableText(
-                    [
-                      if (error != null) error,
-                      if (scannerError?.isNotEmpty == true) scannerError!,
-                    ].join('\n'),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: LinearProgressIndicator(value: progress),
+                ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                child: OutlinedButton.icon(
+                  onPressed: _saving ? null : _save,
+                  icon: Icon(
+                    offline
+                        ? Icons.refresh
+                        : Icons.download_for_offline_outlined,
+                  ),
+                  label: Text(
+                    offline ? strings.checkOfflineFiles : strings.saveOffline,
                   ),
                 ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                child: Text(strings.downloadHelp),
+              ),
+              if (error != null || scannerError?.isNotEmpty == true) ...[
+                if (error != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    child: Text(strings.offlineError),
+                  ),
+                // Runtime errors are diagnostic details, not untranslated UI copy.
+                ExpansionTile(
+                  title: Text(strings.technicalDetails),
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                      child: SelectableText(
+                        [
+                          if (error != null) error,
+                          if (scannerError?.isNotEmpty == true) scannerError!,
+                        ].join('\n'),
+                      ),
+                    ),
+                  ],
+                ),
               ],
-            ),
-          ],
-        ],
-      ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

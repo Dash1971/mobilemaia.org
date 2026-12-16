@@ -27,6 +27,7 @@ void main() {
           Text(strings.downloadHelp), Text(strings.installHelp),
           Text(strings.systemColorsUnavailable('デバイスの設定に従う')), Text(strings.updateReady),
           Text(strings.phase('Initializing Maia…')),
+          Text(strings.checkUpdates), Text(strings.runningVersion),
         ])));
       }),
     ));
@@ -42,6 +43,8 @@ void main() {
     expect(find.textContaining('Safariの共有メニュー'), findsOneWidget);
     expect(find.textContaining('ブラウザーでは壁紙'), findsOneWidget);
     expect(find.textContaining('更新の準備ができました'), findsOneWidget);
+    expect(find.text('更新を確認'), findsOneWidget);
+    expect(find.text('実行中のバージョン'), findsOneWidget);
     locale.value = const Locale('en');
     await tester.pumpAndSettle();
     expect(find.text('Install and offline'), findsOneWidget);
@@ -73,6 +76,10 @@ void main() {
       expect(strings.scannerReady, isNot('Ready for offline board recognition.'));
       expect(strings.scannerNotSaved, isNot(startsWith('Scanner files have not been saved.')));
       expect(strings.scannerOfflineError, isNot(startsWith('Scanner download failed.')));
+      expect(strings.checkUpdates, isNot('Check for updates'));
+      expect(strings.updateDownloading, isNot(startsWith('Downloading the update')));
+      expect(strings.runningVersion, isNot('Running version'));
+      expect(strings.upToDate, isNot('You’re running the latest version.'));
     }
   });
 }

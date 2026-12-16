@@ -23,7 +23,9 @@ assert.equal(usesWebKitCompatibility('dart2js/CanvasKit',safari.replace('Version
 const calls=[],imports=[];let scannerReady=true,scannerFailure=false,baseFailure=false;
 const host={compiler:'dart2wasm/SkWasm',invoke:async(...args)=>{calls.push(['standard',...args]);if(args[1]==='systemDiagnostics')return {flavor:'standard'};if(baseFailure&&args[1]==='prepareOffline')throw new Error('base-save-failed');return args[1]==='pwaStatus'?{offlineReady:true,phase:'Ready for offline play and analysis.'}:'standard';}};
 const navigator={userAgent:safari};
-const context=vm.createContext({URL,Set,navigator,mobileMaiaNative:host});
+const runningBuild={version:'2.8.0',websiteRevision:'a'.repeat(40),bundle:'b'.repeat(16)};
+const context=vm.createContext({URL,Set,Object,JSON,document:{querySelector:()=>({content:JSON.stringify(runningBuild)})},navigator,mobileMaiaNative:host});
+const pwa=new vm.SyntheticModule(['pwa'],function(){this.setExport('pwa',{checkForUpdates:async()=>({updateChecked:true})});},{context});await pwa.link(()=>{});await pwa.evaluate();
 const route=new vm.SourceTextModule(await readFile(new URL('runtime-route.mjs',root),'utf8'),{context});await route.link(()=>{});await route.evaluate();
 const standard=new vm.SyntheticModule(['stockfishBytes'],function(){this.setExport('stockfishBytes',()=>{});},{context});await standard.link(()=>{});await standard.evaluate();
 const compat=new vm.SyntheticModule(['createCompatibility'],function(){this.setExport('createCompatibility',()=>({invoke:async(...args)=>{calls.push(['compat',...args]);if(args[0]==='systemDiagnostics')return {flavor:'compat'};return args[0]==='pwaStatus'?{offlineReady:true,phase:'Ready for offline play and analysis.'}:'compat';}}));},{context});await compat.link(()=>{});await compat.evaluate();
@@ -31,7 +33,7 @@ const scanner=new vm.SyntheticModule(['createScanner'],function(){this.setExport
 const entry=new vm.SourceTextModule(await readFile(new URL('platform-entry.mjs',root),'utf8'),{context,
  initializeImportMeta:meta=>{meta.url='https://mobilemaia.org/play/native/platform-entry.mjs?v=hash';},
  importModuleDynamically:async url=>{imports.push(url);if(url.includes('runtime-route'))return route;if(url.includes('platform-compat'))return compat;if(url.includes('scanner-host'))return scanner;if(url.includes('platform.mjs'))return standard;throw new Error(url);}});
-await entry.link(()=>{});await entry.evaluate();
+await entry.link(url=>{assert.equal(url,'../pwa.mjs?v=__PWA_SOURCE__');return pwa;});await entry.evaluate();
 assert.equal(await host.invoke('maia_chess/engine','prepare'),'standard');
 host.compiler='dart2js/CanvasKit';navigator.userAgent=android;
 for(const method of ['prepare','predict','release','prepareOffline'])assert.equal(await host.invoke('maia_chess/engine',method),'standard');
@@ -62,3 +64,11 @@ await assert.rejects(host.invoke('maia_chess/engine','prepareOffline'),/base-sav
 console.log('PASS: independent offline play/scanner readiness, scanner-only warnings and retry clearing on both routes; base save failures remain failures.');
 
 host.compiler='dart2wasm/SkWasm';let diagnostic=await host.invoke('maia_chess/engine','systemDiagnostics');assert.equal(diagnostic.flavor,'standard');assert.equal(diagnostic.scanner.phase,'idle');host.compiler='dart2js/CanvasKit';navigator.userAgent=safari;diagnostic=await host.invoke('maia_chess/engine','systemDiagnostics');assert.equal(diagnostic.flavor,'compat');assert.equal(diagnostic.scanner.phase,'idle');console.log('PASS: scanner timing/lifecycle snapshots augment both diagnostic routes without changing engine dispatch.');
+for(const [compiler,ua] of [['dart2wasm/SkWasm',android],['dart2js/CanvasKit',safari]]){
+ host.compiler=compiler;navigator.userAgent=ua;
+ const before=calls.length,info=await host.invoke('maia_chess/engine','pwaBuildInfo');assert.equal(info.version,'2.8.0');assert.equal(info.websiteRevision,runningBuild.websiteRevision);
+ const update=await host.invoke('maia_chess/engine','pwaCheckForUpdates');assert.equal(update.updateChecked,true);assert.equal(update.runningBuild,info);assert.equal(calls.length,before,'Version/update checks must not call an engine');
+ assert.equal((await host.invoke('maia_chess/engine','systemDiagnostics')).runningBuild,info);
+ assert.equal((await host.invoke('maia_chess/engine','pwaStatus')).runningBuild,info);
+}
+console.log('PASS: immutable running-build identity and update checks are shared on both routes without invoking inference.');

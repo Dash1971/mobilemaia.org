@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build canonical Mobile Maia widgets and assemble an immutable Pages bundle."""
-import argparse, hashlib, json, os, pathlib, re, shutil, subprocess, sys
+import argparse, hashlib, html, json, os, pathlib, re, shutil, subprocess, sys
 from prepare_browser_app import ROOT, SOURCE, prepare
 from prepare_browser_chess import prepare_chess
 from prepare_browser_runtime import check as check_runtime
@@ -18,6 +18,7 @@ def digest_tree(path):
 def prepare_offline_shell(deploy, app, bundle):
     """Precache both compiler targets and their renderers, excluding source maps."""
     paths = set(p for p in (deploy/'play').rglob('*') if p.is_file() and not p.is_relative_to(app)
+                and p != deploy/'play/latest.json'
                 and not (p.is_relative_to(deploy/'play/runtime') and p.suffix=='.wasm'))
     paths.update([deploy/'styles.css', deploy/'assets/icon.png'])
     lab = deploy/'lab/inference'
@@ -50,7 +51,7 @@ def assemble(web,deploy):
     scanner_package,scanner_pin=prepare_scanner(web.parent.parent.parent)
     scanner_config=install_scanner(scanner_package,scanner_pin,deploy)
     pwa_version=hashlib.sha256((deploy/'play/pwa.mjs').read_bytes()).hexdigest()[:16]
-    for relative in ['play/host.mjs','play/native/platform.mjs','play/native/platform-compat.mjs']:
+    for relative in ['play/host.mjs','play/native/platform.mjs','play/native/platform-compat.mjs','play/native/platform-entry.mjs']:
         script=deploy/relative
         script.write_text(script.read_text().replace('__PWA_SOURCE__',pwa_version))
     app=deploy/'play/app';app.mkdir()
@@ -70,7 +71,11 @@ def assemble(web,deploy):
     bootstrap=bootstrap[:marker]+f"const useJavaScript = new URLSearchParams(location.search).get('renderer') === 'js';\n_flutter.loader.load({{config:{{...(useJavaScript ? {{renderer:'canvaskit'}} : {{}}),assetBase:'bundle-{build}/',canvasKitBaseUrl:'bundle-{build}/canvaskit/',canvasKitVariant:'full',forceSingleThreadedSkwasm:true}}}});\n"
     name=f'flutter_bootstrap.{build}.js';(app/name).write_text(bootstrap)
     runtime=hashlib.sha256(b''.join(p.read_bytes() for p in sorted((deploy/'play/native').glob('*.mjs')))+(deploy/'play/maia-cpu.json').read_bytes()+(deploy/'play/scanner.json').read_bytes()).hexdigest()[:16]
-    index=index.replace('</head>',f'<meta name="mobile-maia-bootstrap" content="{name}"><meta name="mobile-maia-asset-base" content="bundle-{build}/"></head>')
+    website_revision=subprocess.check_output(['git','-C',str(ROOT),'rev-parse','HEAD'],text=True).strip()
+    app_version=re.search(r'^version:\s*(\S+)',(web.parent.parent/'pubspec.yaml').read_text(),re.M).group(1).split('+')[0]
+    running_build={'version':app_version,'websiteRevision':website_revision,'bundle':build}
+    metadata=html.escape(json.dumps(running_build,separators=(',',':')),quote=True)
+    index=index.replace('</head>',f'<meta name="mobile-maia-bootstrap" content="{name}"><meta name="mobile-maia-asset-base" content="bundle-{build}/"><meta name="mobile-maia-running-build" content="{metadata}"></head>')
     index=index.replace('../native/platform.mjs','../native/platform-entry.mjs?v='+runtime)
     (app/'index.html').write_text(index)
     shutil.copyfile(bundle/'version.json',app/'version.json')
@@ -90,11 +95,11 @@ def assemble(web,deploy):
     source['chessVerification']=json.loads((web.parent.parent.parent/'chess-verification.json').read_text())
     source['browserScanner'].update({'config':scanner_config,'package':scanner_pin['downloadBase'],
         'verification':json.loads((web.parent.parent.parent/'scanner-inference-verification.json').read_text())})
-    website_revision=subprocess.check_output(['git','-C',str(ROOT),'rev-parse','HEAD'],text=True).strip()
+    (deploy/'play/latest.json').write_text(json.dumps(running_build,indent=2)+'\n')
     source.update({'websiteRevision':website_revision,
         'websiteDirty':bool(subprocess.check_output(['git','-C',str(ROOT),'status','--porcelain'],text=True).strip()),
         'adaptationRegister':f'https://github.com/Dash1971/mobilemaia.org/blob/{website_revision}/docs/WEB_ADAPTATIONS.md'})
-    source.update({'bundle':build,'runtime':runtime,'flutterRevision':SDK,'modelDefault':'5m','rendering':'dart2wasm/skwasm or dart2js/CanvasKit; single-threaded','serviceWorker':True,'serviceWorkerScope':'/play/'})
+    source.update({'version':app_version,'bundle':build,'runtime':runtime,'flutterRevision':SDK,'modelDefault':'5m','rendering':'dart2wasm/skwasm or dart2js/CanvasKit; single-threaded','serviceWorker':True,'serviceWorkerScope':'/play/'})
     notices=app/'notices';notices.mkdir()
     for license_file in (web.parent.parent/'assets/fonts').glob('*LICENSE*'):
         shutil.copyfile(license_file,notices/license_file.name)
@@ -140,7 +145,7 @@ def build(source,flutter,scratch):
     subprocess.run(cmd+['test','--no-pub','test/localizations_test.dart','test/isolate_test.dart'],cwd=app,env=env,check=True)
     original_chess, browser_chess = prepare_chess(app)
     subprocess.run([sys.executable,str(ROOT/'tools/test_browser_chess.py'),'--app',str(app),'--original',str(original_chess),'--flutter',str(flutter)],env=env,check=True)
-    subprocess.run(cmd+['test','--no-pub','--platform','chrome','test/sessions_test.dart','test/scanner_flow_test.dart'],cwd=app,env=env,check=True)
+    subprocess.run(cmd+['test','--no-pub','--platform','chrome','test/sessions_test.dart','test/scanner_flow_test.dart','test/update_settings_test.dart'],cwd=app,env=env,check=True)
     subprocess.run([sys.executable,str(source/'tool/build_workspace.py'),'preflight'],check=True)
     subprocess.run(cmd+['build','web','--wasm','--release','--no-pub','--target','lib/browser_entry.dart','--base-href','/play/app/','--no-web-resources-cdn','--source-maps','--pwa-strategy','none','--no-tree-shake-icons'],cwd=app,env=env,check=True)
     result=assemble(app/'build/web',scratch/'deploy')

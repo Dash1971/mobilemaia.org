@@ -59,15 +59,20 @@ try{
  await call('Network.setBlockedURLs',{urls:[]});
  await evaluate("mobileMaiaNative.invoke('maia_chess/engine','prepareOffline')");
  status=await evaluate("mobileMaiaNative.invoke('maia_chess/engine','pwaStatus')");assert.equal(status.offlineReady,true);assert.equal(status.scannerOfflineReady,true);assert.equal(status.scannerOfflineError,null);
+ const runningBuild=await evaluate("mobileMaiaNative.invoke('maia_chess/engine','pwaBuildInfo')");assert.match(runningBuild.websiteRevision,/^[0-9a-f]{40}$/);assert.match(runningBuild.version,/^\d+\.\d+\.\d+$/);
+ const updateCheck=await evaluate("mobileMaiaNative.invoke('maia_chess/engine','pwaCheckForUpdates')");assert.equal(updateCheck.updateChecked,true);assert.equal(updateCheck.updateError,'');assert.equal(updateCheck.latestBuild.websiteRevision,runningBuild.websiteRevision);assert.equal(updateCheck.runningBuild.bundle,runningBuild.bundle);
  // With the network blocked, cold-navigate each renderer through the real SW.
  await call('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
  const offline=[];for(const renderer of ['', '&renderer=js']){
   await call('Page.navigate',{url:origin+'/play/app/?qa=scanner-browser&offlineqa=1'+renderer});await pause(250);await ready();
   const compiler=await evaluate('mobileMaiaNative.compiler');assert.equal(compiler,renderer?'dart2js/CanvasKit':'dart2wasm/SkWasm');
+  const unavailable=await evaluate("mobileMaiaNative.invoke('maia_chess/engine','pwaCheckForUpdates')");assert.equal(unavailable.updateChecked,false);assert.ok(unavailable.updateError,'A cached publication pointer must not produce an offline up-to-date claim');assert.equal(unavailable.runningBuild.websiteRevision,runningBuild.websiteRevision);
   offline.push({compiler,...await scan(fixtures[1])});
  }
  const scannerDiagnostic=await evaluate("mobileMaiaNative.invoke('maia_chess/engine','systemDiagnostics').then(d=>d.scanner)");assert.equal(scannerDiagnostic.phase,'complete');assert.ok(scannerDiagnostic.events.length<=24);assert.ok(scannerDiagnostic.events.some(e=>e.event==='reading_pieces'));assert.equal(scannerDiagnostic.source,'library');
  const files=await evaluate('mobileMaiaNative.files.keys()');assert.ok(files.every(p=>!p.includes('/scan/')),'Photo leaked into IndexedDB file mirror');
+ await call('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
+ const retriedUpdate=await evaluate("mobileMaiaNative.invoke('maia_chess/engine','pwaCheckForUpdates')");assert.equal(retriedUpdate.updateChecked,true);assert.equal(retriedUpdate.updateError,'');
  // Inspect the real public wrapper at both sizes, using this disposable profile.
  await call('Page.navigate',{url:origin+'/play/?qa=scanner-browser&offlineqa=1'});
  for(let n=0;n<200;n++){try{if(await evaluate("!!document.querySelector('iframe')?.contentWindow?.mobileMaiaNative?.compiler"))break;}catch{}await pause(100);}
@@ -78,7 +83,7 @@ try{
  await call('Input.dispatchMouseEvent',{type:'mousePressed',x:40,y:804,button:'left',clickCount:1});
  await call('Input.dispatchMouseEvent',{type:'mouseReleased',x:40,y:804,button:'left',clickCount:1});await pause(1200);
  const settingsShot=await call('Page.captureScreenshot',{format:'png'});await writeFile(join(scratch,'scanner-settings.png'),Buffer.from(settingsShot.data,'base64'));
- const result={result:'PASS',browser:'headless Chrome',online,offline,offlineNetworkBlocked:true,delayedCameraSelectionSurvivesFocus:true,missingPickerEventRecoveryAndRetry:true,scannerStageDiagnostics:scannerDiagnostic,scannerOnlyFailurePreservesOfflinePlay:true,scannerRetryClearsWarning:true,ephemeralPhotoDiscarded:true,photosInIndexedDB:false,userProfileTouched:false,physicalIOSAcceptance:false,physicalAndroidCameraAcceptance:false};
+ const result={result:'PASS',browser:'headless Chrome',online,offline,offlineNetworkBlocked:true,runningBuild,updateChecks:{onlineCurrent:true,offlineCheckFailsBothRenderers:true,onlineRetry:true},delayedCameraSelectionSurvivesFocus:true,missingPickerEventRecoveryAndRetry:true,scannerStageDiagnostics:scannerDiagnostic,scannerOnlyFailurePreservesOfflinePlay:true,scannerRetryClearsWarning:true,ephemeralPhotoDiscarded:true,photosInIndexedDB:false,userProfileTouched:false,physicalIOSAcceptance:false,physicalAndroidCameraAcceptance:false};
  await writeFile(join(scratch,'scanner-browser-verification.json'),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result));
 }finally{
  for(const ws of sockets)ws.close();chrome.kill('SIGTERM');await new Promise(ok=>{if(chrome.exitCode!==null)ok();else{chrome.once('exit',ok);setTimeout(()=>{chrome.kill('SIGKILL');ok();},3000).unref();}});await new Promise(ok=>server.close(ok));

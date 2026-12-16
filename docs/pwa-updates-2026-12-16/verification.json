@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-16",
+  "scope": "website-only draft PR; unmerged, no deployment",
+  "localSource": "uncommitted website change based on 899e4654c22aec69e30e72f55de86cdd44eccffb",
+  "websiteDirty": true,
+  "appVersion": "2.8.0",
+  "nativeSource": "696ade1f61c58e228ad8d079f9174b59d740bf81",
+  "bundle": "5ce4a8f996d81f85",
+  "runtime": "2f9061cc03572857",
+  "offlineRelease": "dbc3859b07a063253a1c",
+  "shellBytes": 41074807,
+  "shellFiles": 889,
+  "latestPointerExcludedFromShell": true,
+  "checks": {
+    "fullFreshReferenceComparisons": "PASS: model memory/CPU, scanner native fixtures/runtime, VM/JS chess parity",
+    "flutterVmTests": 5,
+    "fullChromeWidgetTests": 15,
+    "finalFocusedUpdateAndDiagnosticsTests": 3,
+    "releaseBothCompilerTargets": "PASS",
+    "browser": {
+      "onlineCurrent": true,
+      "offlineCheckFailsBothRenderers": true,
+      "onlineRetry": true
+    },
+    "sourceUiGuards": "PASS",
+    "pwaLifecycleAndRetryTests": "PASS",
+    "runningAndLatestLabelsJapanese": "PASS",
+    "visual": "Phone settings inspected; desktop retains same app in phone frame"
+  },
+  "physicalPhoneUpdateUx": false,
+  "androidSource": "read-only; no native tooling companion applies",
+  "cleanup": {
+    "removed": [
+      "/Users/da/Documents/ChatGPT/Mobile Maia/mobilemaia-site/.scratch/pwa-update-controls-20261216",
+      "/Users/da/Documents/ChatGPT/Mobile Maia/mobilemaia-site/.scratch/pwa-update-controls-20261216.log"
+    ],
+    "freeBytesBefore": 66117734400,
+    "freeBytesAfter": 66595770368,
+    "processes": "All task-owned builds/tests stopped; disposable browser profiles removed by test finally. Shared tools, caches and Android checkouts untouched."
+  }
+}

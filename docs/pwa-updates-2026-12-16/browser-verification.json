@@ -1,0 +1,114 @@
+{
+  "result": "PASS",
+  "browser": "headless Chrome",
+  "online": [
+    {
+      "name": "screenshot.png",
+      "ms": 1286,
+      "placement": "8/1k6/4n2p/4P2P/N2P4/3R3P/3N4/2KR4",
+      "whiteAtBottom": true
+    },
+    {
+      "name": "book-photo.png",
+      "ms": 350,
+      "placement": "8/1k6/4n2p/4P2P/N2P4/3R3P/3N4/2KR4",
+      "whiteAtBottom": true
+    },
+    {
+      "name": "book-photo-sideways.png",
+      "ms": 406,
+      "placement": "r3k3/2p1p1Br/pp6/3n1P1p/P4n2/5N1P/R2K2B1/4R3",
+      "whiteAtBottom": true
+    }
+  ],
+  "offline": [
+    {
+      "compiler": "dart2wasm/SkWasm",
+      "name": "book-photo.png",
+      "ms": 362,
+      "placement": "8/1k6/4n2p/4P2P/N2P4/3R3P/3N4/2KR4",
+      "whiteAtBottom": true
+    },
+    {
+      "compiler": "dart2js/CanvasKit",
+      "name": "book-photo.png",
+      "ms": 353,
+      "placement": "8/1k6/4n2p/4P2P/N2P4/3R3P/3N4/2KR4",
+      "whiteAtBottom": true
+    }
+  ],
+  "offlineNetworkBlocked": true,
+  "runningBuild": {
+    "version": "2.8.0",
+    "websiteRevision": "899e4654c22aec69e30e72f55de86cdd44eccffb",
+    "bundle": "5ce4a8f996d81f85"
+  },
+  "updateChecks": {
+    "onlineCurrent": true,
+    "offlineCheckFailsBothRenderers": true,
+    "onlineRetry": true
+  },
+  "delayedCameraSelectionSurvivesFocus": true,
+  "missingPickerEventRecoveryAndRetry": true,
+  "scannerStageDiagnostics": {
+    "phase": "complete",
+    "source": "library",
+    "elapsedMs": 535,
+    "events": [
+      {
+        "event": "picking",
+        "elapsedMs": 0
+      },
+      {
+        "event": "picker-selected",
+        "elapsedMs": 2
+      },
+      {
+        "event": "preparing-photo",
+        "elapsedMs": 2
+      },
+      {
+        "event": "photo-ready",
+        "elapsedMs": 182
+      },
+      {
+        "event": "scanner-start",
+        "elapsedMs": 183
+      },
+      {
+        "event": "loading_scanner",
+        "elapsedMs": 187
+      },
+      {
+        "event": "finding_board",
+        "elapsedMs": 283
+      },
+      {
+        "event": "preparing_board",
+        "elapsedMs": 378
+      },
+      {
+        "event": "reading_pieces",
+        "elapsedMs": 392
+      },
+      {
+        "event": "complete",
+        "elapsedMs": 535
+      }
+    ],
+    "error": null,
+    "previousInterruptedPick": null,
+    "page": {
+      "startedAt": 1797424751756.5,
+      "navigation": "navigate",
+      "wasDiscarded": false
+    }
+  },
+  "scannerOnlyFailurePreservesOfflinePlay": true,
+  "scannerRetryClearsWarning": true,
+  "ephemeralPhotoDiscarded": true,
+  "photosInIndexedDB": false,
+  "userProfileTouched": false,
+  "physicalIOSAcceptance": false,
+  "physicalAndroidCameraAcceptance": false
+}

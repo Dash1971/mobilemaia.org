@@ -50,6 +50,13 @@ def prepare(source,output,flutter):
       return lines;
     }
     if (!Platform.isAndroid) return ['platform=${Platform.operatingSystem}'];""")
+    patch('lib/src/diagnostics.dart', '    } catch (_) {}\n    final preferences = await SharedPreferences.getInstance();', """    } catch (_) {}
+    if (Platform.isBrowser) {
+      final running = await maiaEngineChannel.invokeMethod<Map>('pwaBuildInfo');
+      version = running?['version'] as String? ?? version;
+      build = running?['websiteRevision'] as String? ?? build;
+    }
+    final preferences = await SharedPreferences.getInstance();""")
     patch('lib/main.dart', "import 'package:sqflite/sqflite.dart' as sql;", '')
     prepare_sessions(output)
     # PGN round trips must recognize the web model as well as native exports.

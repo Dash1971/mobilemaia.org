@@ -1,0 +1,5 @@
+00:00 +0: loading /Users/da/Documents/ChatGPT/Mobile Maia/mobilemaia-site/.scratch/pwa-update-controls-20261216/app/test/update_settings_test.dart
+00:00 +0: check button distinguishes download, ready and failure without changing running version
+00:00 +1: current version and Japanese update controls follow the selected locale
+00:00 +2: diagnostics identify the loaded web build even when package metadata differs
+00:00 +3: All tests passed!

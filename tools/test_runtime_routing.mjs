@@ -21,14 +21,15 @@ assert.equal(usesWebKitCompatibility('dart2js/CanvasKit',safari),true);
 assert.equal(usesWebKitCompatibility(undefined,safari),false);
 assert.equal(usesWebKitCompatibility('dart2js/CanvasKit',safari.replace('Version/16.6','CriOS/140.0')),true);
 const calls=[],imports=[];let scannerReady=true,scannerFailure=false,baseFailure=false;
-const host={compiler:'dart2wasm/SkWasm',invoke:async(...args)=>{calls.push(['standard',...args]);if(args[1]==='systemDiagnostics')return {flavor:'standard'};if(baseFailure&&args[1]==='prepareOffline')throw new Error('base-save-failed');return args[1]==='pwaStatus'?{offlineReady:true,phase:'Ready for offline play and analysis.'}:'standard';}};
+const foreignLatest=vm.runInNewContext("({version:'2.8.0',websiteRevision:'a'.repeat(40),bundle:'b'.repeat(16)})");
+const host={compiler:'dart2wasm/SkWasm',invoke:async(...args)=>{calls.push(['standard',...args]);if(args[1]==='systemDiagnostics')return {flavor:'standard',pwa:{latestBuild:foreignLatest}};if(baseFailure&&args[1]==='prepareOffline')throw new Error('base-save-failed');return args[1]==='pwaStatus'?{offlineReady:true,phase:'Ready for offline play and analysis.',latestBuild:foreignLatest}:'standard';}};
 const navigator={userAgent:safari};
 const runningBuild={version:'2.8.0',websiteRevision:'a'.repeat(40),bundle:'b'.repeat(16)};
 const context=vm.createContext({URL,Set,Object,JSON,document:{querySelector:()=>({content:JSON.stringify(runningBuild)})},navigator,mobileMaiaNative:host});
-const pwa=new vm.SyntheticModule(['pwa'],function(){this.setExport('pwa',{checkForUpdates:async()=>({updateChecked:true})});},{context});await pwa.link(()=>{});await pwa.evaluate();
+const pwa=new vm.SyntheticModule(['pwa'],function(){this.setExport('pwa',{checkForUpdates:async()=>({updateChecked:true,latestBuild:foreignLatest})});},{context});await pwa.link(()=>{});await pwa.evaluate();
 const route=new vm.SourceTextModule(await readFile(new URL('runtime-route.mjs',root),'utf8'),{context});await route.link(()=>{});await route.evaluate();
 const standard=new vm.SyntheticModule(['stockfishBytes'],function(){this.setExport('stockfishBytes',()=>{});},{context});await standard.link(()=>{});await standard.evaluate();
-const compat=new vm.SyntheticModule(['createCompatibility'],function(){this.setExport('createCompatibility',()=>({invoke:async(...args)=>{calls.push(['compat',...args]);if(args[0]==='systemDiagnostics')return {flavor:'compat'};return args[0]==='pwaStatus'?{offlineReady:true,phase:'Ready for offline play and analysis.'}:'compat';}}));},{context});await compat.link(()=>{});await compat.evaluate();
+const compat=new vm.SyntheticModule(['createCompatibility'],function(){this.setExport('createCompatibility',()=>({invoke:async(...args)=>{calls.push(['compat',...args]);if(args[0]==='systemDiagnostics')return {flavor:'compat',pwa:{latestBuild:foreignLatest}};return args[0]==='pwaStatus'?{offlineReady:true,phase:'Ready for offline play and analysis.',latestBuild:foreignLatest}:'compat';}}));},{context});await compat.link(()=>{});await compat.evaluate();
 const scanner=new vm.SyntheticModule(['createScanner'],function(){this.setExport('createScanner',()=>({async prepareOffline(){calls.push(['scanner-offline']);if(scannerFailure)throw new Error('scanner-save-failed');},diagnostics(){return {phase:'idle',events:[]};},async cached(){return scannerReady;},async invoke(method){calls.push(['scanner',method]);return 'scanner';}}));},{context});await scanner.link(()=>{});await scanner.evaluate();
 const entry=new vm.SourceTextModule(await readFile(new URL('platform-entry.mjs',root),'utf8'),{context,
  initializeImportMeta:meta=>{meta.url='https://mobilemaia.org/play/native/platform-entry.mjs?v=hash';},
@@ -72,3 +73,10 @@ for(const [compiler,ua] of [['dart2wasm/SkWasm',android],['dart2js/CanvasKit',sa
  assert.equal((await host.invoke('maia_chess/engine','pwaStatus')).runningBuild,info);
 }
 console.log('PASS: immutable running-build identity and update checks are shared on both routes without invoking inference.');
+
+const localPrototype=vm.runInContext('Object.getPrototypeOf({})',context);
+for(const [compiler,ua] of [['dart2wasm/SkWasm',android],['dart2js/CanvasKit',safari]]){
+ host.compiler=compiler;navigator.userAgent=ua;
+ for(const method of ['pwaCheckForUpdates','pwaStatus','systemDiagnostics']){const value=await host.invoke('maia_chess/engine',method);const latest=(method==='systemDiagnostics'?value.pwa:value).latestBuild;assert.notEqual(latest,foreignLatest);assert.equal(Object.getPrototypeOf(latest),localPrototype,method+' must return iframe-local metadata');assert.equal(latest.websiteRevision,foreignLatest.websiteRevision);}
+}
+console.log('PASS: parent-window publication metadata is localized before Flutter interop on every status/diagnostics route.');

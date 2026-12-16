@@ -1,0 +1,29 @@
+{
+  "publication": {
+    "version": "2.8.0",
+    "websiteRevision": "cd6652099e478dba1791c8c1347f6acd7ec174a4",
+    "bundle": "d11ce0cc29b644f5",
+    "runtime": "2f9061cc03572857",
+    "pwaSource": "dd03ccfe9292e1a0",
+    "workerRelease": "98731950468183f86877",
+    "shellBytes": 41074814,
+    "shellFiles": 889,
+    "latestExcludedFromShell": true,
+    "nativeSource": "696ade1f61c58e228ad8d079f9174b59d740bf81",
+    "modelDefault": "5m"
+  },
+  "productionRun": "49802763341",
+  "publishedPr": 16,
+  "productionSmoke": "FAIL: real framed Settings error after update check; both production CI jobs passed",
+  "cause": "Parent-window latestBuild object is not a plain object in the iframe realm for dartify; standalone route tests missed the boundary",
+  "candidate": "entry adapter copies nested latestBuild metadata into its own realm on check, status and diagnostics",
+  "verification": "Candidate override in disposable real HTTPS browser passed settings button, current version, offline failure/retry, diagnostics, and cleanup in both renderers. This is not a candidate deployment. Foreign-realm VM checks pass. Full CI follows on fix PR.",
+  "android": "read-only; no native changes or companion applies",
+  "physicalPhoneAcceptance": false,
+  "cleanup": {
+    "removed": "/Users/da/Documents/ChatGPT/Mobile Maia/mobilemaia-site/.scratch/pr16-publication",
+    "freeBytesBefore": 67750875136,
+    "freeBytesAfter": 67751002112,
+    "processes": "Owned Chrome stopped and disposable profiles removed; no model download or local app build. Shared caches and Android checkouts untouched."
+  }
+}

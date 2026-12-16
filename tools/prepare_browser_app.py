@@ -65,6 +65,11 @@ def prepare(source,output,flutter):
     text=text[:start]+(ROOT/'browser-app/platform/board_scan.part').read_text()+text[end:]
     scan.write_text(text)
     patch('lib/src/board_scan.dart', '            observing = false;\n            ticker.cancel();', "            observing = false;\n            ticker.cancel();\n            unawaited(maiaEngineChannel.invokeMethod<void>('cancelBoardScan', {'path': image.path}));", 2)
+    # Back must release a pending browser chooser even if an older browser never
+    # emits cancel. Keep every editor widget/domain operation unchanged.
+    editor_dispose_native='  void dispose() {\n    _disposed.complete();'
+    editor_dispose_web="  void dispose() {\n    if (_scanning) unawaited(maiaEngineChannel.invokeMethod<void>('cancelBoardScanPick'));\n    _disposed.complete();"
+    patch('lib/src/board_editor.dart',editor_dispose_native,editor_dispose_web)
     # The image token is ephemeral, never a game-file/IndexedDB path.
     scan.write_text(scan.read_text()[:scan.read_text().index('    // Also covers a picked/recovered file')]+"    await maiaEngineChannel.invokeMethod<void>('discardBoardScanImage', {'path': image.path});\n  }\n}\n")
     patch('lib/main.dart', '                recoverScannerOnStartup: true,', '                recoverScannerOnStartup: false,')
@@ -89,12 +94,16 @@ def prepare(source,output,flutter):
     web=output/'web';web.mkdir()
     (web/'index.html').write_text('''<!DOCTYPE html><html lang="en"><head><base href="$FLUTTER_BASE_HREF"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"><meta name="theme-color" content="#101610"><title>Mobile Maia</title><link rel="manifest" href="/play/manifest.webmanifest"><link rel="apple-touch-icon" href="/play/icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mobile Maia"><style>html,body{margin:0;width:100%;height:100%;background:#101610;color:#dce4d9;font-family:Roboto,Arial,sans-serif}</style></head><body><script type="module" src="../native/platform.mjs"></script></body></html>''')
     changed={name for name,digest in originals.items() if hashlib.sha256((output/name).read_bytes()).hexdigest()!=digest}
-    ui_files=['lib/src/board_editor.dart','lib/src/analysis_board.dart','lib/src/board_preferences.dart','lib/src/board_styles.dart','lib/src/review.dart','lib/src/settings_widgets.dart','lib/src/maia.dart','lib/src/maia_play_settings.dart']
+    editor_text=(output/'lib/src/board_editor.dart').read_text()
+    assert editor_text.count(editor_dispose_web)==1
+    editor_ui_hash=hashlib.sha256(editor_text.replace(editor_dispose_web,editor_dispose_native).encode()).hexdigest()
+    if editor_ui_hash!=originals['lib/src/board_editor.dart']:raise ValueError('Canonical editor changed beyond the browser picker-dispose boundary.')
+    ui_files=['lib/src/analysis_board.dart','lib/src/board_preferences.dart','lib/src/board_styles.dart','lib/src/review.dart','lib/src/settings_widgets.dart','lib/src/maia.dart','lib/src/maia_play_settings.dart']
     ui_files += [name for name in originals if name.startswith('lib/l10n/')]
     for name in ui_files:
         if name in changed: raise ValueError(f'Canonical UI/logic was modified: {name}')
 
-    (output/'browser-source.json').write_text(json.dumps({'source':SOURCE,'sourceRepository':'Dash1971/maia-chess-android','browserDefaults':{'humanTiming':True,'preserveSavedPreferences':True},'browserLocalization':browser_localization,'browserStorage':{'engine':'IndexedDB','preserveLegacyFiles':True,'exclusiveProfileLock':True},'deferredFeatures':['electronic-boards'],'browserScanner':{'models':'boardfinder-v1-int8 + boardnet-v7-int8','storage':'ephemeral photo tokens; verified offline model cache','maximumDecodedPixels':24000000,'maximumSide':1288},'modifiedPlatformBoundaries':sorted(changed),'unchangedDartFiles':len(originals)-len(changed),'unchangedUiAndLogic':{name:originals[name] for name in ui_files}},indent=2)+'\n')
+    (output/'browser-source.json').write_text(json.dumps({'source':SOURCE,'sourceRepository':'Dash1971/maia-chess-android','browserDefaults':{'humanTiming':True,'preserveSavedPreferences':True},'browserLocalization':browser_localization,'browserStorage':{'engine':'IndexedDB','preserveLegacyFiles':True,'exclusiveProfileLock':True},'deferredFeatures':['electronic-boards'],'browserScanner':{'models':'boardfinder-v1-int8 + boardnet-v7-int8','storage':'ephemeral photo tokens; verified offline model cache','maximumDecodedPixels':24000000,'maximumSide':1288,'editorUiSha256':editor_ui_hash,'editorUiBoundary':'cancel a pending browser pick on editor disposal; reversing that single hook restores the pinned native file hash'},'modifiedPlatformBoundaries':sorted(changed),'unchangedDartFiles':len(originals)-len(changed),'unchangedUiAndLogic':{name:originals[name] for name in ui_files}},indent=2)+'\n')
     print((output/'browser-source.json').read_text())
 if __name__=='__main__':
     args=argparse.ArgumentParser();args.add_argument('--source',required=True,type=pathlib.Path);args.add_argument('--output',required=True,type=pathlib.Path);args.add_argument('--flutter',required=True,type=pathlib.Path);a=args.parse_args();prepare(a.source.resolve(),a.output.resolve(),a.flutter.resolve())

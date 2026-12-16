@@ -23,6 +23,6 @@ self.onmessage=async({data})=>{
     reader=await ort.InferenceSession.create(await loadAsset(config.models.reader,{cacheName,keep}),options);
     const result=await scan(image,{finder,reader,tensor:(values,dims)=>new ort.Tensor('float32',values,dims),stage});
     self.postMessage({type:'result',result});
-  }catch(error){self.postMessage({type:'error',code:error.message==='no_board'?'scan_no_board':'scan_read_failed'});}
+  }catch(error){self.postMessage({type:'error',code:error.message==='no_board'?'scan_no_board':'scan_read_failed',detail:String(error?.message||error).slice(0,1000)});}
   finally{await reader?.release().catch(()=>{});await finder?.release().catch(()=>{});}
 };

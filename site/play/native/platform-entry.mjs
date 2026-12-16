@@ -27,7 +27,8 @@ async function invokeBase(channel,method,args){
 }
 host.invoke=async(channel,method,args)=>{
   if(channel==='maia_chess/engine') {
-    if(['pickBoardScanImage','scanBoard','discardBoardScanImage','cancelBoardScan'].includes(method))return getScanner().invoke(method,args);
+    if(['pickBoardScanImage','scanBoard','discardBoardScanImage','cancelBoardScan','cancelBoardScanPick'].includes(method))return getScanner().invoke(method,args);
+    if(method==='systemDiagnostics')return {...await invokeBase(channel,method,args),scanner:getScanner().diagnostics()};
     if(method==='prepareOffline') {
       const result=await invokeBase(channel,method,args);
       scannerOfflineError=null;

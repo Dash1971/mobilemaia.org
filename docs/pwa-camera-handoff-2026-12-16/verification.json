@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-16",
+  "scope": "website-only camera handoff fix; draft PR for review; no merge/deploy",
+  "source": "696ade1f61c58e228ad8d079f9174b59d740bf81",
+  "bundle": "e8ee2e52b6cf2779",
+  "runtime": "0404652d3be14822",
+  "offlineRelease": "c17d6a6f6ca9d0ce43c7",
+  "shellBytes": 41042709,
+  "shellFiles": 889,
+  "shellBudgetBytes": 41943040,
+  "editorUiSha256": "a7c390f214364ad35b37136292295091a1b0da4118efb120c7d9aca05acf2553",
+  "editorUiBoundary": "cancel a pending browser pick on editor disposal; reversing that single hook restores the pinned native file hash",
+  "checks": {
+    "oldPrematureNullReproduced": true,
+    "lateCameraSelectionSurvivesOldDeadline": "PASS",
+    "nativeCancelExplicitBackRetryAndStaleCallbacks": "PASS",
+    "flutterScannerFlowTests": 5,
+    "positiveOnlyForegroundRecovery": "PASS",
+    "metadataOnlyRestartMarkerAndBothDiagnosticRoutes": "PASS",
+    "realBrowserDelayedCameraSelectionAndBackRetry": "PASS",
+    "realBrowserOfflineBothRenderersAndIndependentSaveRetry": "PASS",
+    "releaseBothCompilerTargets": "PASS",
+    "siteAssetsPwaAndRouting": "PASS"
+  },
+  "localModelComparisonEvidence": "Unchanged model/runtime/chess comparison reports reused for local assembly only; CI independently repeats all reference tests.",
+  "androidSource": "read-only git archive/source inspection; no edits/commits/releases; no native tooling companion applies",
+  "physicalAndroidCameraAcceptance": false,
+  "physicalIOSAcceptance": false,
+  "phonePerformance": "33-second user report is not explained or optimized yet; local stage timings added to identify loading/preparation/inference cost",
+  "pageRestart": "possible from multiple app-started entries, not proven; session-only marker reports interrupted picks when session storage survives reload",
+  "cleanup": {
+    "removed": "/Users/da/Documents/ChatGPT/Mobile Maia/mobilemaia-site/.scratch/pwa-camera-handoff-20261216",
+    "freeBytesBefore": 59970551808,
+    "freeBytesAfter": 60354682880,
+    "processes": "owned browser/profile and HTTP server stopped/deleted by test finally",
+    "retained": "committed source/pins and compact verification only; no photo/model/build output; shared caches and Android checkouts untouched"
+  }
+}

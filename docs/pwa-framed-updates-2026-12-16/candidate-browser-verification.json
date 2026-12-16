@@ -1,0 +1,30 @@
+{
+  "result": "PASS",
+  "origin": "https://mobilemaia.org/play/",
+  "renderers": [
+    {
+      "compiler": "dart2wasm/SkWasm",
+      "settingsButton": true,
+      "current": true,
+      "offlineFailureAndRetry": true,
+      "runningIdentity": true,
+      "diagnostics": true,
+      "noOfflineOptIn": true,
+      "qaCleanup": true
+    },
+    {
+      "compiler": "dart2js/CanvasKit",
+      "settingsButton": true,
+      "current": true,
+      "offlineFailureAndRetry": true,
+      "runningIdentity": true,
+      "diagnostics": true,
+      "noOfflineOptIn": true,
+      "qaCleanup": true
+    }
+  ],
+  "entryAdapterOverriddenWithCandidate": true,
+  "physicalPhoneAcceptance": false,
+  "noModelInferenceRequested": true,
+  "userProfileTouched": false
+}

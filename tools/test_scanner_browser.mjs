@@ -83,6 +83,23 @@ try{
  await call('Input.dispatchMouseEvent',{type:'mousePressed',x:40,y:804,button:'left',clickCount:1});
  await call('Input.dispatchMouseEvent',{type:'mouseReleased',x:40,y:804,button:'left',clickCount:1});await pause(1200);
  const settingsShot=await call('Page.captureScreenshot',{format:'png'});await writeFile(join(scratch,'scanner-settings.png'),Buffer.from(settingsShot.data,'base64'));
+ // The public wrapper shares pwa with its iframe. A standalone app-route test
+ // cannot expose foreign-window objects that dartify cannot convert to Maps.
+ for(const renderer of ['', '&renderer=js']){
+  if(renderer){
+   await call('Page.navigate',{url:origin+'/play/?qa=scanner-browser&offlineqa=1'+renderer});
+   for(let n=0;n<200;n++){try{if(await evaluate("!!document.querySelector('iframe')?.contentWindow?.mobileMaiaNative?.compiler"))break;}catch{}await pause(100);}
+   await pause(1600);await call('Input.dispatchMouseEvent',{type:'mousePressed',x:40,y:804,button:'left',clickCount:1});await call('Input.dispatchMouseEvent',{type:'mouseReleased',x:40,y:804,button:'left',clickCount:1});await pause(800);
+  }
+  await evaluate("document.querySelector('iframe').contentWindow.mobileMaiaNative.invoke('maia_chess/engine','pwaCheckForUpdates')");await pause(1800);
+  assert.equal(await evaluate("(()=>{const w=document.querySelector('iframe').contentWindow;w.navigator.clipboard.writeText=async text=>{w.copiedScreenError=text};return true})()"),true);
+  // The canonical screen-error fallback puts Copy diagnostics at this point;
+  // on the healthy card it is inert. Capture an error rather than accepting a
+  // successful JS status call while the Flutter screen itself has failed.
+  await call('Input.dispatchMouseEvent',{type:'mousePressed',x:190,y:320,button:'left',clickCount:1});await call('Input.dispatchMouseEvent',{type:'mouseReleased',x:190,y:320,button:'left',clickCount:1});await pause(500);
+  assert.equal(await evaluate("document.querySelector('iframe').contentWindow.copiedScreenError"),undefined,'Framed update check broke the Flutter Settings screen');
+  const shot=await call('Page.captureScreenshot',{format:'png'});await writeFile(join(scratch,renderer?'updates-framed-js.png':'updates-framed-wasm.png'),Buffer.from(shot.data,'base64'));
+ }
  const result={result:'PASS',browser:'headless Chrome',online,offline,offlineNetworkBlocked:true,runningBuild,updateChecks:{onlineCurrent:true,offlineCheckFailsBothRenderers:true,onlineRetry:true},delayedCameraSelectionSurvivesFocus:true,missingPickerEventRecoveryAndRetry:true,scannerStageDiagnostics:scannerDiagnostic,scannerOnlyFailurePreservesOfflinePlay:true,scannerRetryClearsWarning:true,ephemeralPhotoDiscarded:true,photosInIndexedDB:false,userProfileTouched:false,physicalIOSAcceptance:false,physicalAndroidCameraAcceptance:false};
  await writeFile(join(scratch,'scanner-browser-verification.json'),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result));
 }finally{

@@ -11,6 +11,13 @@ const host=globalThis.mobileMaiaNative,standardInvoke=host.invoke;
 // Read once from the document that actually loaded this Flutter bundle. Never
 // label a running app with a network-fetched (possibly newer) source manifest.
 const runningBuild=Object.freeze(JSON.parse(document.querySelector('meta[name="mobile-maia-running-build"]')?.content || 'null'));
+// The wrapper owns pwa, so its nested objects can belong to a different window.
+// dartify recognizes plain objects in this iframe's realm. Copy publication
+// metadata here before passing it into Flutter (including diagnostic snapshots).
+function localUpdateStatus(status){
+  const latest=status.latestBuild;
+  return {...status,latestBuild:latest?{version:latest.version,websiteRevision:latest.websiteRevision,bundle:latest.bundle}:null};
+}
 const methods=new Set(['prepare','predict','release','samplingMetadata','systemDiagnostics','pwaStatus','prepareOffline']);
 let compatibility;
 let storage;
@@ -32,9 +39,12 @@ async function invokeBase(channel,method,args){
 host.invoke=async(channel,method,args)=>{
   if(channel==='maia_chess/engine') {
     if(method==='pwaBuildInfo')return runningBuild;
-    if(method==='pwaCheckForUpdates')return {...await pwa.checkForUpdates(),runningBuild};
+    if(method==='pwaCheckForUpdates')return {...localUpdateStatus(await pwa.checkForUpdates()),runningBuild};
     if(['pickBoardScanImage','scanBoard','discardBoardScanImage','cancelBoardScan','cancelBoardScanPick'].includes(method))return getScanner().invoke(method,args);
-    if(method==='systemDiagnostics')return {...await invokeBase(channel,method,args),runningBuild,scanner:getScanner().diagnostics()};
+    if(method==='systemDiagnostics'){
+      const diagnostic=await invokeBase(channel,method,args);
+      return {...diagnostic,pwa:diagnostic.pwa?localUpdateStatus(diagnostic.pwa):diagnostic.pwa,runningBuild,scanner:getScanner().diagnostics()};
+    }
     if(method==='prepareOffline') {
       const result=await invokeBase(channel,method,args);
       scannerOfflineError=null;
@@ -45,7 +55,7 @@ host.invoke=async(channel,method,args)=>{
     }
     if(method==='pwaStatus') {
       const status=await invokeBase(channel,method,args),scannerReady=await(await getScanner()).cached();
-      return {...status,runningBuild,scannerOfflineReady:scannerReady,scannerOfflineError:scannerReady?null:scannerOfflineError,scannerSaving:savingScanner,
+      return {...localUpdateStatus(status),runningBuild,scannerOfflineReady:scannerReady,scannerOfflineError:scannerReady?null:scannerOfflineError,scannerSaving:savingScanner,
         phase:savingScanner?'Saving board scanner…':status.phase};
     }
   }

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="670" height="382" viewBox="0 0 670 382" role="img" aria-labelledby="title desc">
+<title id="title">When did players resign?</title>
+<desc id="desc">Share of eligible turns ending in resignation in October 2026. New versus continuing deficits of seven points or more. Middlegame 7.34% versus 3.20%. Endgame 10.57% versus 4.03%.</desc>
+<rect width="670" height="382" rx="20" fill="#eff5f2"/>
+<g font-family="Arial, sans-serif" fill="#203b50">
+<text x="30" y="42" font-size="24" font-weight="bold">Resignations per eligible turn</text>
+<g font-size="19">
+<circle cx="39" cy="80" r="8" fill="#087368"/><text x="57" y="87">New deficit</text>
+<circle cx="222" cy="80" r="8" fill="#bd6235"/><text x="240" y="87">Already behind</text>
+</g>
+<g stroke="#ccdbd6"><path d="M180 116v210"/><path d="M279 116v210"/><path d="M378 116v210"/><path d="M477 116v210"/><path d="M576 116v210"/></g>
+<g font-size="17" text-anchor="middle"><text x="180" y="354">0%</text><text x="279" y="354">3%</text><text x="378" y="354">6%</text><text x="477" y="354">9%</text><text x="576" y="354">12%</text></g>
+<g font-size="21" font-weight="bold"><text x="28" y="168">Middlegame</text><text x="28" y="283">Endgame</text>
+<rect x="180" y="126" width="242.22" height="31" rx="4" fill="#087368"/><text x="434.22" y="149">7.34%</text>
+<rect x="180" y="167" width="105.60000000000001" height="31" rx="4" fill="#bd6235"/><text x="297.6" y="190">3.20%</text>
+<rect x="180" y="241" width="348.81" height="31" rx="4" fill="#087368"/><text x="540.81" y="264">10.57%</text>
+<rect x="180" y="282" width="132.99" height="31" rx="4" fill="#bd6235"/><text x="324.99" y="305">4.03%</text>
+</g></g></svg>

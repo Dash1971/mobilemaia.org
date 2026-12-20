@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When do people resign? · Mobile Maia Research</title>
+<meta name="description" content="Explore 89,571 Lichess games by time control. See when people resign after losing material and how a chess engine could keep Maia from giving up too early.">
+<meta name="theme-color" content="#f7f6f2">
+<meta property="og:type" content="article"><meta property="og:title" content="When do people resign? · Mobile Maia Research">
+<meta property="og:description" content="A study of 89,571 Lichess games and an experiment in human-like resignation.">
+<meta property="og:url" content="https://mobilemaia.org/research/resignation/">
+<meta property="og:image" content="https://mobilemaia.org/assets/icon.png">
+<link rel="canonical" href="https://mobilemaia.org/research/resignation/">
+<link rel="icon" href="../../assets/icon.png" type="image/png">
+<link rel="stylesheet" href="../../styles.css?v=20261026">
+<style>
+#main{--teal:#087368;--warm:#ad5129;--pale:#e8f2ee;width:min(960px,92%);margin:30px auto 70px;font-size:18px;font-variant-numeric:tabular-nums}
+#main .crumb,#main small,#main figcaption{font-size:15px;color:var(--muted)}
+#main .kicker{text-transform:uppercase;letter-spacing:.13em;font-size:13px;font-weight:700;color:var(--teal);margin:0 0 14px}
+#main h1{font:normal clamp(46px,6vw,78px)/1.04 var(--serif);letter-spacing:-.04em;margin:0 0 20px}
+#main h2{font:normal clamp(32px,4vw,45px)/1.1 var(--serif);letter-spacing:-.03em;margin:0 0 18px}
+#main h3{font-size:18px;margin:0}
+#main p{margin:0 0 16px}
+#main a{color:var(--blue)}
+#main .lead{font:normal clamp(21px,2.4vw,26px)/1.45 var(--serif)}
+#main header{display:grid;grid-template-columns:1.6fr 1fr;gap:36px;align-items:center;padding:36px 0}
+#main .target{font-size:16px;color:var(--muted);margin-bottom:0}
+#main .number{border-radius:24px;background:var(--ink);color:white;padding:32px 30px;font-size:17px;line-height:1.5}
+#main .number strong{display:block;font:normal 86px/1.1 var(--serif);color:#a7e0c7;margin:0 0 12px}
+#main section{border-top:1px solid var(--line);padding:40px 0}
+#main figure{border-radius:20px;background:white;border:1px solid var(--line);margin:24px 0;padding:30px 36px}
+#main .controls{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+#main button{cursor:pointer;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:30px;padding:8px 16px;font-weight:600;font-size:15px}
+#main button:hover{background:var(--pale)}
+#main button[aria-pressed=true],#main .example button{color:white;background:var(--teal);border-color:var(--teal)}
+#main [role=group]{display:flex;gap:5px}
+#main [hidden]{display:none}
+#main .pair{display:grid;grid-template-columns:1fr 1fr;gap:5%}
+#main .pane{margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}
+#main .bar{background:#eef1ef;height:14px;margin:6px 0;border-radius:4px}
+#main .bar i{display:block;background:var(--teal);height:100%;border-radius:4px}
+#main .again i{background:var(--warm)}
+#main .row{margin:14px 0 0;font-size:16px;line-height:1.4}
+#main .row b{float:right}
+#main figcaption{margin-top:22px}
+#main .example{display:grid;grid-template-columns:1fr 1.35fr;gap:36px;align-items:center;background:var(--pale);border-radius:20px;padding:36px;margin-top:28px}
+#main .example svg{width:100%;max-width:320px;display:block;margin:auto}
+#main .example h3{font:normal 30px/1.2 var(--serif);margin-bottom:14px}
+#main .example button{margin-top:8px}
+#main .example button:hover{background:#05574d}
+#main .comparison{max-width:720px;margin:auto}
+#main .comparison .row{font-size:17px;margin-top:23px}
+#main .comparison .bar{height:19px}
+#main .comparison .row:first-child i{background:var(--ink)}
+#main .counts{background:var(--pale);border-radius:16px;padding:20px 24px}
+#main .counts b{display:block;font:normal 38px/1.3 var(--serif);color:var(--teal)}
+#main .sources{font-size:16px}
+@media(max-width:760px){
+ #main{font-size:17px;width:90%;margin-top:20px}
+ #main header,#main .pair,#main .example{grid-template-columns:1fr;gap:22px}
+ #main .number{display:flex;gap:16px;align-items:center;font-size:15px;padding:18px}
+ #main .number strong{font-size:48px;margin:0}
+ #main figure,#main .example{padding:20px 16px}
+ #main section,#main header{padding:28px 0}
+ #main .example svg{max-width:240px}
+ #main button{padding:9px 11px;font-size:14px}
+ #main .comparison .row{font-size:15px}
+ #main .counts{padding:15px}
+ #main [role=group]{flex-wrap:wrap}
+}
+@media(max-width:385px){#main button{padding:8px;font-size:13px}#main .number{display:block}}
+@media print{.site-header,.site-footer,#main button,#main .crumb{display:none}#main .pane[hidden]{display:block}#main .pane,#main .example{break-inside:avoid}#main{print-color-adjust:exact}}
+</style></head>
+<body><a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="container header-inner">
+<a class="brand" href="../../" aria-label="Mobile Maia home"><img src="../../assets/icon.png" alt="" width="38" height="38"><span>Mobile Maia<span class="brand-dot">.</span></span></a>
+<nav aria-label="Main navigation"><a href="../../#features">The app</a><a href="../../research/" aria-current="page">Research</a><a class="button button-small" href="../../#download">Get the app <span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main id="main">
+<div class="crumb"><a href="../">← Research</a> / Human-like resignation</div>
+<header>
+<div><p class="kicker">A study of 89,571 games</p>
+<h1>When do people <em>resign?</em></h1>
+<p class="lead">You’ve just lost your queen. Do you give up now, or make your opponent prove they can win?</p>
+<p class="target">We’re targeting human-like resignation as an <strong>optional setting in a future release of Mobile Maia.</strong> Here’s what we learned from the Mute Chess experiment.</p></div>
+<div class="number"><strong>2.6×</strong><span>In endgames, the resignation rate rose from 4.03% when already behind to 10.57% when the deficit was new.</span></div>
+</header>
+<section>
+<p class="kicker">01 / Human decisions</p>
+<h2>A new loss changes the odds</h2>
+<p>We replayed rated Lichess games and looked for turns when the player to move was at least seven points down. That’s a rook and two pawns. A <strong>new deficit</strong> means they weren’t that far behind on their previous turn. <strong>Already behind</strong> means they were.</p>
+<figure>
+<div class="controls"><h3>Resignations per eligible turn</h3>
+<div role="group" aria-label="Choose a time control" id="speeds" hidden><button aria-controls="All" aria-pressed="true">All</button><button aria-controls="Bullet" aria-pressed="false">Bullet</button><button aria-controls="Blitz" aria-pressed="false">Blitz</button><button aria-controls="Rapid" aria-pressed="false">Rapid</button></div></div>
+<div aria-live="polite" aria-atomic="true">
+<div class="pane" id="All">
+<h3>All speeds · October 2026</h3>
+<div class="pair"><div><strong>Middlegame</strong>
+<div class="row"><b>7.34%</b>New deficit
+<div class="bar"><i style="width:61.158%"></i></div>
+<small>2,008 of 27,361 turns</small></div>
+<div class="row again"><b>3.20%</b>Already behind
+<div class="bar"><i style="width:26.631%"></i></div>
+<small>1,363 of 42,650 turns</small></div></div>
+<div><strong>Endgame</strong>
+<div class="row"><b>10.57%</b>New deficit
+<div class="bar"><i style="width:88.067%"></i></div>
+<small>759 of 7,182 turns</small></div>
+<div class="row again"><b>4.03%</b>Already behind
+<div class="bar"><i style="width:33.549%"></i></div>
+<small>1,348 of 33,483 turns</small></div></div></div></div>
+<div class="pane" id="Bullet">
+<h3>Bullet · October 2026</h3>
+<div class="pair"><div><strong>Middlegame</strong>
+<div class="row"><b>5.17%</b>New deficit
+<div class="bar"><i style="width:43.061%"></i></div>
+<small>471 of 9,115 turns</small></div>
+<div class="row again"><b>2.44%</b>Already behind
+<div class="bar"><i style="width:20.319%"></i></div>
+<small>317 of 13,001 turns</small></div></div>
+<div><strong>Endgame</strong>
+<div class="row"><b>6.67%</b>New deficit
+<div class="bar"><i style="width:55.624%"></i></div>
+<small>108 of 1,618 turns</small></div>
+<div class="row again"><b>3.01%</b>Already behind
+<div class="bar"><i style="width:25.064%"></i></div>
+<small>213 of 7,082 turns</small></div></div></div></div>
+<div class="pane" id="Blitz">
+<h3>Blitz · October 2026</h3>
+<div class="pair"><div><strong>Middlegame</strong>
+<div class="row"><b>8.69%</b>New deficit
+<div class="bar"><i style="width:72.376%"></i></div>
+<small>1,144 of 13,172 turns</small></div>
+<div class="row again"><b>3.61%</b>Already behind
+<div class="bar"><i style="width:30.085%"></i></div>
+<small>699 of 19,362 turns</small></div></div>
+<div><strong>Endgame</strong>
+<div class="row"><b>11.89%</b>New deficit
+<div class="bar"><i style="width:99.071%"></i></div>
+<small>469 of 3,945 turns</small></div>
+<div class="row again"><b>4.48%</b>Already behind
+<div class="bar"><i style="width:37.298%"></i></div>
+<small>780 of 17,427 turns</small></div></div></div></div>
+<div class="pane" id="Rapid">
+<h3>Rapid · October 2026</h3>
+<div class="pair"><div><strong>Middlegame</strong>
+<div class="row"><b>7.75%</b>New deficit
+<div class="bar"><i style="width:64.545%"></i></div>
+<small>393 of 5,074 turns</small></div>
+<div class="row again"><b>3.37%</b>Already behind
+<div class="bar"><i style="width:28.110%"></i></div>
+<small>347 of 10,287 turns</small></div></div>
+<div><strong>Endgame</strong>
+<div class="row"><b>11.24%</b>New deficit
+<div class="bar"><i style="width:93.679%"></i></div>
+<small>182 of 1,619 turns</small></div>
+<div class="row again"><b>3.96%</b>Already behind
+<div class="bar"><i style="width:32.966%"></i></div>
+<small>355 of 8,974 turns</small></div></div></div></div>
+</div>
+<figcaption>Each bar runs from 0 to 12%. We counted decisions after ten moves by each side, with at least ten seconds on both clocks and a game still in progress. We start tracking deficits at that cutoff.</figcaption>
+</figure>
+<p>In all three time controls, players resigned more often when the deficit was new. There’s a reason to be careful here. People who choose to play on get counted again on later turns. The comparison can’t tell us how any one player feels.</p>
+<div class="pair counts">
+<div><b>4.95% of turns</b>5,478 resignations across 110,676 eligible decisions in October.</div>
+<div><b>21.8% of games</b>Those same resignations came from 25,079 games with at least one eligible decision.</div>
+</div>
+</section>
+<section>
+<p class="kicker">02 / A second opinion</p>
+<h2>Would you resign here?</h2>
+<p>Our prototype uses the September rate for the time control, game phase and previous turn. If the model picks resignation, Stockfish gets a chance to veto it. Here’s why that matters.</p>
+<div class="example">
+<svg viewBox="0 0 320 320" role="img" aria-labelledby="board-label">
+<title id="board-label">White king on a1 in check from the black queen on b2. Black king on a8. White to move.</title>
+<defs>
+<pattern id="tiles" width="80" height="80" patternUnits="userSpaceOnUse"><rect width="80" height="80" fill="#f7ecd5"/><path d="M40 0h40v40H40zM0 40h40v40H0z" fill="#78a197"/></pattern>
+<g id="king" stroke="#132b39" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+<path d="M20 3v8m-4-5h8" fill="none" stroke-width="2.6"/>
+<path d="M10 29C9 23 1 19 6 13Q10 9 16 15Q15 9 20 9Q25 9 24 15Q30 9 34 13C39 19 31 23 30 29Z"/>
+<path d="M9 28Q20 24 31 28L33 35H7Z"/><path d="M11 31Q20 29 29 31" fill="none"/>
+</g>
+</defs>
+<rect width="320" height="320" rx="9" fill="url(#tiles)"/>
+<rect x="40" y="240" width="40" height="40" fill="#e7bb64"/>
+<use href="#king" fill="#203b50"/>
+<g id="queen" transform="translate(40 240)" fill="#132b39">
+<path d="M9 28 4 11 13 20 11 8 18 19 20 5 23 19 30 8 27 20 36 11 31 28ZM9 29H31L34 35H6Z"/>
+<circle cx="4" cy="11" r="2.7"/><circle cx="11" cy="8" r="2.7"/><circle cx="20" cy="5" r="2.7"/><circle cx="30" cy="8" r="2.7"/><circle cx="36" cy="11" r="2.7"/>
+</g>
+<use href="#king" id="white" transform="translate(0 280)" fill="white"/>
+</svg>
+<div><p class="kicker">Illustrative position</p><div id="prompt">
+<h3>White to move.</h3>
+<p>White is in check and trails by nine points. A rule based on material alone might give up here.</p>
+</div>
+<p id="answer" aria-live="polite"><strong>Kxb2.</strong> White captures the undefended queen. Two bare kings mean an immediate draw.</p>
+<button id="reveal" hidden>Show White’s move</button>
+</div>
+</div>
+</section>
+<section>
+<p class="kicker">03 / Testing the prototype</p>
+<h2>How often would Maia resign?</h2>
+<p>We applied September’s probabilities to the October positions. Before the engine check, the model exceeded the human rate by about 0.07 percentage points. Checking for a genuine loss made the prototype more reluctant to resign.</p>
+<figure>
+<div class="comparison"><h3>Resignations per eligible turn</h3>
+<div class="row"><b>4.95%</b>People in October<div class="bar"><i style="width:82.50%"></i></div></div>
+<div class="row"><b>5.02%</b>Model before check<div class="bar"><i style="width:83.67%"></i></div></div>
+<div class="row again"><b>3.51%</b>Estimated after check<div class="bar"><i style="width:58.50%"></i></div></div>
+</div>
+<figcaption>Scale from 0 to 6%. The last two bars are estimates on recorded human turns. We haven’t measured how many complete games Maia would resign.</figcaption>
+</figure>
+<p>Stockfish confirmed a severe loss in <strong>117 of 180 middlegames</strong> and <strong>144 of 180 endgames</strong>. We sampled 30 positions in each of 12 groups, then weighted the results by how often each situation occurred and its chance of resignation.</p>
+<p>The prototype requires a forced mate against Maia or an engine score of at least six pawns against it. If the search can’t confirm that in time, Maia plays on. A short search can still miss a save.</p>
+<p><strong>What’s next?</strong> Test complete games and inspect the positions where Maia would have resigned. Once Maia plays past the point where a person gave up, the original game record can’t tell us what would have happened.</p>
+</section>
+<section class="sources">
+<p class="kicker">04 / Open research</p>
+<h2>Follow the evidence</h2>
+<p>We sampled the first 16 MiB of each of two <a href="https://database.lichess.org/">Lichess CC0 archives</a>. September 2026 supplied 44,487 games for the model and October supplied 45,084 for comparison. We excluded BOT accounts by title. These short windows may favor faster games and particular time zones.</p>
+<p>We inferred a resignation when a normal, decisive game ended on the losing player’s turn with play still possible. This misses resignations on the opponent’s turn. We counted queens as four phase points, rooks as two and minor pieces as one. Eight or fewer across both sides counted as an endgame.</p>
+<p><a href="https://github.com/Dash1971/mute-chess/blob/main/docs/records/resignation/README.md">Technical report and reproduction steps ↗</a> · <a href="https://github.com/Dash1971/mute-chess/blob/main/docs/records/resignation/decisions.csv">All 12 groups of counts ↗</a> · <a href="../">More research</a></p>
+</section>
+</main>
+<script>
+const controls = document.getElementById('speeds');
+function choose(button) {
+  for (const item of controls.children) {
+    const selected = item === button;
+    item.setAttribute('aria-pressed', String(selected));
+    document.getElementById(item.getAttribute('aria-controls')).hidden = !selected;
+  }
+}
+for (const item of controls.children) item.onclick = () => choose(item);
+choose(controls.firstElementChild);
+controls.hidden = false;
+const reveal = document.getElementById('reveal');
+const answer = document.getElementById('answer');
+const label = document.getElementById('board-label');
+const start = label.textContent;
+answer.hidden = true;
+reveal.hidden = false;
+reveal.onclick = () => {
+  const show = answer.hidden;
+  document.getElementById('queen').style.display = show ? 'none' : '';
+  document.getElementById('white').setAttribute('transform', show ? 'translate(40 240)' : 'translate(0 280)');
+  label.textContent = show ? 'White king on b2 and black king on a8. Draw.' : start;
+  document.getElementById("prompt").hidden = show;
+  answer.hidden = !show;
+  reveal.textContent = show ? 'Reset position' : 'Show White’s move';
+};
+</script>
+<footer class="container site-footer"><div><a class="brand" href="../../">Mobile Maia<span class="brand-dot">.</span></a><p>Independent research. Open methods.</p></div><div class="footer-links"><a href="../../research/">Research index</a><a href="https://github.com/Dash1971/mute-chess/blob/main/docs/records/resignation/README.md">Research source ↗</a><a href="../../about.html">Privacy &amp; credits</a><a href="https://github.com/Dash1971/mobilemaia.org">Website source ↗</a></div><p class="footer-small">© 2026 Mobile Maia contributors · AGPL-3.0-only · No added analytics or tracking.</p></footer>
+</body></html>

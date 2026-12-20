@@ -228,6 +228,7 @@ def render(manifest):
         raise ValueError('Research index changed; review the study extraction before publishing')
     index_body = f'''<main id="main" class="container research-page">
 <header class="research-title research-index-title"><p class="eyebrow">THE QUESTIONS BEHIND THE SETTINGS</p><h1>A closer look at<br><em>human-like chess.</em></h1><p class="research-deck">Experiments into how Maia chooses moves and forecasts human results, and what that means for playing on your phone.</p><p class="research-intro">Independent research by the Mobile Maia project. Read the findings here, then follow the evidence: methods, recorded games, datasets and reproduction tools are openly available.</p></header>
+<section class="research-feature" aria-labelledby="resign-title"><div><p class="eyebrow">HUMAN PLAY · RESEARCH</p><h2 id="resign-title">When do people resign?</h2><p>We studied 89,571 chess games to see who plays on after a big material loss. Explore the results by time control and see why Maia would sometimes keep fighting.</p><a class="button" href="resignation/">Read the report</a></div><a class="feature-figure" href="resignation/" aria-label="Read the resignation study"><img src="resignation/turns.svg" width="670" height="382" alt="In endgames, players resigned on 10.57% of turns with a new deficit and 4.03% of turns already behind."></a></section>
 <section class="research-feature" aria-labelledby="tempo-title"><div><p class="eyebrow">TEMPO V1 · RESEARCH</p><h2 id="tempo-title">How long would a human think?</h2><p>From instant replies to long pauses, see how Tempo predicts thinking time across eleven chess clocks. We’re aiming to include it in Mobile Maia 2.9.</p><a class="button" href="tempo/">Read the report</a></div><a class="feature-figure" href="tempo/" aria-label="Read the Tempo v1 report"><img src="tempo/pace.svg" width="670" height="382" alt="In 1+1 Bullet, Tempo and human players both slow down near move 20, then speed up again."></a></section>
 {board_scanner_study.index_card()}
 {brilliant_study.index_card()}
@@ -250,7 +251,7 @@ def render(manifest):
     return {
         **board_scanner_study.render(page),
         **brilliant_study.render(page),
-        SITE / 'research/index.html': page('Research', 'Independent Mobile Maia research into score reliability, sampling, opening variety and move history. Explore visual guides and reproducible evidence.', 'research/', '../', index_body),
+        SITE / 'research/index.html': page('Research', 'Independent Mobile Maia research into resignation, thinking time, score reliability, sampling and opening variety. Explore visual guides and reproducible evidence.', 'research/', '../', index_body),
         SITE / 'research/choosing-maia-settings/index.html': page('Choosing Maia settings', 'A visual guide to Temperature 1.0, Top-P 0.95 and opening variety, with measured results and links to the full Mobile Maia study.', 'research/choosing-maia-settings/', '../../', guide_body),
         SITE / 'research/score-reliability/index.html': page('Understanding Maia’s score %', 'What Maia’s expected-score percentage means, how it compares with human game results, and why individual estimates can jump after a move.', 'research/score-reliability/', '../../', score_body),
     }

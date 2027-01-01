@@ -1,6 +1,6 @@
 # Asset provenance
 
-All app assets below were copied unchanged on 2026-10-24 from
+The original icon and older screenshot files below were copied unchanged on 2026-10-24 from
 [`Dash1971/maia-chess-android` at cd2551f70f9dde903d4bf543c7ea309beecee58f](https://github.com/Dash1971/maia-chess-android/tree/cd2551f70f9dde903d4bf543c7ea309beecee58f).
 No generated app screens or invented gameplay are used.
 
@@ -24,9 +24,28 @@ retain their respective rights and licences. Corresponding source and notices:
 - [Pinned component notices](https://github.com/Dash1971/maia-chess-android/blob/cd2551f70f9dde903d4bf543c7ea309beecee58f/THIRD_PARTY_NOTICES.md)
 - [Local copy of app notices](APP_NOTICES.md)
 
-The homepage/research use system fonts, with no remote image requests or
-image-generation service assets. The browser app bundles its native fonts locally. The page's decorative checker
-pattern, frames, and marks use CSS and ordinary text.
+## Homepage gallery
+
+The five unedited PNGs in `site/assets/gallery/` come from
+[Stable 2.8 (`696ade1`)](https://github.com/Dash1971/maia-chess-android/tree/696ade1f61c58e228ad8d079f9174b59d740bf81/fastlane/metadata/android/en-US/images/phoneScreenshots).
+The [gallery record](https://github.com/Dash1971/maia-chess-android/blob/696ade1f61c58e228ad8d079f9174b59d740bf81/docs/screenshots/20261212_stable_2_8_gallery.md)
+documents capture inputs, artwork, dimensions and SHA-256 hashes. The app
+licence and artwork notices above apply. The original files remain available
+at their existing URLs for external links.
+
+| Website file | Stable store file | Content |
+| --- | --- | --- |
+| `analysis.png` | `1.png` | Byrne–Fischer with illustrative live suggestions |
+| `review.png` | `2.png` | Recorded computer analysis |
+| `scanner.png` | `3.png` | Board Editor with a recorded scanner result |
+| `drills.png` | `7.png` | Endgame drill setup |
+| `games.png` | `4.png` | Sample Recent games library |
+
+The F-Droid project's [Get it on F-Droid badge](https://f-droid.org/docs/Badges/)
+is licensed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+`site/assets/get-it-on.svg` is the unchanged [English SVG](https://f-droid.org/badge/get-it-on.svg)
+(SHA-256 `6cc2f4259302860af29a771a01515b29033415c9a3508e1dac5377e8e0c2131c`).
+The homepage and research use system fonts and same-site assets.
 
 ## Research guide
 

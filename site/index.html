@@ -3,145 +3,179 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mobile Maia — A more human game of chess</title>
+  <title>Mobile Maia — Offline chess with Maia</title>
   <meta name="description" content="Play human-like chess with Maia-3 and review your games with Stockfish. Free, open-source Android chess. Entirely offline, with no ads or account.">
-  <meta name="theme-color" content="#f7f6f2">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8f7f1">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#171c1e">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Mobile Maia — A more human game of chess">
-  <meta property="og:description" content="Your chess companion, wherever you play. Maia-3 and Stockfish, entirely offline on Android. Always free and open source.">
+  <meta property="og:title" content="Mobile Maia — Offline chess with Maia">
+  <meta property="og:description" content="Play and review games offline with Maia-3 and Stockfish. Get the free Android app or try it in your browser.">
   <meta property="og:url" content="https://mobilemaia.org/">
   <meta property="og:image" content="https://mobilemaia.org/assets/icon.png">
   <meta name="twitter:card" content="summary">
   <link rel="canonical" href="https://mobilemaia.org/">
   <link rel="icon" href="assets/icon.png" type="image/png">
-  <link rel="stylesheet" href="styles.css?v=20261026">
-  <script src="main.js?v=20261024" defer></script>
+  <link rel="stylesheet" href="home.css">
+  <script src="main.js?v=gallery1" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="./" aria-label="Mobile Maia home"><img src="assets/icon.png" alt="" width="38" height="38"><span>Mobile Maia<span class="brand-dot">.</span></span></a>
-      <nav aria-label="Main navigation">
-        <a href="#features">The app</a>
-        <a href="research/">Research</a>
-        <a href="#questions">FAQ</a>
-        <a class="nav-source" href="https://github.com/Dash1971/maia-chess-android">GitHub <span aria-hidden="true">↗</span></a>
-        <a class="button button-small" href="#download">Get the app <span aria-hidden="true">↗</span></a>
-      </nav>
-    </div>
+  <header class="mast">
+    <div class="wordmark"><img src="assets/icon.png" width="38" height="38" alt="">Mobile Maia</div>
+    <nav aria-label="Mobile Maia links">
+      <a class="study" href="research/">Research</a>
+      <div class="social">
+        <a href="https://stacker.news/~chess">Stacker News</a>
+        <a href="https://mutechess.org/forum/mobile-maia">Mute Chess</a>
+        <a href="https://github.com/Dash1971/maia-chess-android">GitHub</a>
+      </div>
+    </nav>
   </header>
   <main id="main">
-    <section class="hero container" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <p class="eyebrow"><span class="little-cross" aria-hidden="true">✦</span> BY MAIA FANS, FOR MAIA FANS</p>
-        <h1 id="hero-title">A more <em>human</em><br>game of chess.</h1>
-        <p class="hero-description">Meet a different kind of chess opponent. Play against Maia-3, trained to play like people. Then explore your games with Maia and Stockfish, entirely offline on Android.</p>
-        <div class="hero-actions">
-          <a class="button" href="#download">Get Mobile Maia <span aria-hidden="true">↗</span></a>
-          <a class="text-link" href="play/">Try the browser preview <span aria-hidden="true">→</span></a>
-        </div>
-        <p class="hero-note">Always free. No ads. No account. Just chess.</p>
-        <div class="hero-footnote"><span class="small-rule" aria-hidden="true"></span><span>On your phone.<br>On your terms.</span></div>
+    <div class="intro" id="download">
+      <div>
+        <h1>Offline chess with Maia</h1>
+        <p class="description">Play against Maia, trained on human games. Review your moves with Maia and Stockfish. Free on Android.</p>
       </div>
-      <figure class="hero-visual">
-        <div class="visual-corner" aria-hidden="true"></div>
-        <span class="offline-tag"><span aria-hidden="true"></span> A little more offline.</span>
-        <div class="phone">
-          <a id="screen-link" href="assets/analysis.png" data-zoom aria-label="Enlarge the Analysis Board screenshot">
-            <img id="app-screen" src="assets/analysis.png" width="1080" height="2280" alt="Mobile Maia Analysis Board comparing Stockfish lines with Maia 1600 and Maia 2400 move probabilities" fetchpriority="high">
-          </a>
+      <div class="access">
+        <div class="actions">
+          <a class="fd" href="https://f-droid.org/packages/com.dash1971.maia_chess/"><img src="assets/get-it-on.svg" width="646" height="250" alt="Get it on F-Droid"></a>
+          <a class="web" href="play/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9h20M5 6.6h1m2 0h1"/></svg>Try in browser</a>
         </div>
-        <div class="screenshot-controls" aria-label="Choose an app screenshot">
-          <button type="button" data-view="play" aria-pressed="false">Play</button>
-          <button type="button" data-view="analysis" aria-pressed="true">Explore</button>
-          <button type="button" data-view="review" aria-pressed="false">Review</button>
+        <div class="more">
+          <a href="https://github.com/Dash1971/maia-chess-android/releases/latest">GitHub APK</a>
+          <a href="https://github.com/Dash1971/maia-chess-android/blob/main/docs/USER_GUIDE.md#install-and-update-with-obtainium">Obtainium</a>
+          <a href="https://zapstore.dev/apps/com.dash1971.maia_chess">Zapstore</a>
         </div>
-        <figcaption id="screen-caption">Two perspectives. One position.</figcaption>
-      </figure>
-    </section>
-
-    <div class="principles-strip">
-      <div class="container principles-inner">
-        <p><span aria-hidden="true">↳</span> Runs entirely on your device</p>
-        <p><span aria-hidden="true">◇</span> Free &amp; open source</p>
-        <p><span aria-hidden="true">◎</span> Your games stay with you</p>
       </div>
     </div>
 
-    <section class="section container" id="features" aria-labelledby="features-title">
-      <div class="section-heading">
-        <p class="eyebrow">A DIFFERENT PERSPECTIVE</p>
-        <h2 id="features-title">Chess is human.<br>Your training can be, too.</h2>
-        <p>People don’t play like perfect engines. Maia was trained on human games, giving you a partner that reflects how people at different levels choose their moves.</p>
+    <section id="features" aria-label="Mobile Maia screenshots">
+      <div class="stage">
+        <button class="previous" hidden></button>
+        <a class="current" href="assets/gallery/analysis.png" aria-label="Enlarge Analysis screenshot">
+          <img class="shot" src="assets/gallery/analysis.png" width="824" height="1784" fetchpriority="high"
+               alt="Byrne–Fischer after 17…Be6 with Stockfish lines and two Maia ratings">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 4h6v6m-6 0 6-6M4 14v6h6m0-6-6 6"/>
+          </svg>
+        </a>
+        <button class="next" hidden></button>
       </div>
-      <div class="feature-columns">
-        <article><span class="feature-number">01 / PLAY</span><h3>Find your kind of game.</h3><p>Choose a Maia rating from 600 to 2600. Set your clock, take a move back, try another line, or simply play without a time limit.</p></article>
-        <article><span class="feature-number">02 / EXPLORE</span><h3>See the human move.</h3><p>Compare Maia’s likely choices with Stockfish’s best lines. Put two Maia ratings side by side to see how the same position looks at different levels.</p></article>
-        <article><span class="feature-number">03 / UNDERSTAND</span><h3>Make every game useful.</h3><p>Review a whole game on your phone. Follow the evaluation graph, explore variations, and import or export PGNs. No daily analysis quota.</p></article>
+      <div class="selector" role="group" aria-label="Choose a feature">
+        <a href="assets/gallery/analysis.png">Analysis</a>
+        <a href="assets/gallery/review.png" data-caption="Follow the evaluation graph to see where the game turned. Look back at brilliant moves and mistakes."
+           data-alt="Computer analysis with the evaluation graph and move counts">Review</a>
+        <a href="assets/gallery/scanner.png" data-caption="Photograph a chess diagram in a book. Check the pieces in the board editor before you start analysing."
+           data-alt="A scanned chess position in the board editor">Scanner</a>
+        <a href="assets/gallery/drills.png" data-caption="Practise pawn and rook endings against Maia or see how quickly you can deliver checkmate."
+           data-alt="Endgame drills with a pawn ending selected">Drills</a>
+        <a href="assets/gallery/games.png" data-caption="Browse your games by date, check the opening and pick up where you left off. You can also import a PGN."
+           data-alt="Recent games with openings and time controls">Games</a>
       </div>
+      <div class="caption">
+        <button class="arrow previous" aria-label="Previous screenshot" hidden>←</button>
+        <p aria-live="polite" aria-atomic="true">Would you take Fischer’s queen? See how two Maia ratings and Stockfish read the same position.</p>
+        <button class="arrow next" aria-label="Next screenshot" hidden>→</button>
+      </div>
+      <dialog aria-label="Enlarged app screenshot">
+        <form method="dialog"><button>Close ×</button></form>
+      </dialog>
     </section>
 
-    <section class="analysis-section" aria-labelledby="analysis-title">
-      <div class="container analysis-layout">
-        <figure class="analysis-visual">
-          <a href="assets/graph.jpg" data-zoom aria-label="Enlarge the game review screenshot"><img src="assets/graph.jpg" width="576" height="1280" alt="Mobile Maia game review showing a chessboard and an evaluation graph" loading="lazy"></a>
-          <figcaption>Real app screens. Tap a screenshot to take a closer look.</figcaption>
-        </figure>
-        <div class="analysis-copy">
-          <p class="eyebrow">CURIOSITY, ENCOURAGED</p>
-          <h2 id="analysis-title">There’s more<br>than one good move.</h2>
-          <p>Stockfish helps you find the strongest continuation. Maia offers another perspective: what might a human player choose here?</p>
-          <p>Explore both, branch into a variation, and bring your own games. Everything happens on your device.</p>
-          <ul class="tick-list"><li>Maia and Stockfish, together</li><li>Full-game reviews and move classifications</li><li>PGN import, export, and saved variations</li></ul>
-          <a class="text-link" href="https://github.com/Dash1971/maia-chess-android/blob/main/docs/USER_GUIDE.md">Explore the full feature guide <span aria-hidden="true">↗</span></a>
+    <section id="research" class="papers" aria-label="Research">
+      <div class="rowhead"><h2>Research</h2><a class="read" href="research/">All studies <span aria-hidden="true">→</span></a></div>
+      <article class="feature">
+        <div>
+          <h3>When do people resign?</h3>
+          <p>We studied 89,571 Lichess games. Players resigned more often on turns when they fell at least seven points behind in material than on turns when they were already that far behind.</p>
+          <a class="read" href="research/resignation/">Read the study <span aria-hidden="true">→</span></a>
         </div>
-      </div>
-    </section>
-
-    <section class="section container your-game" aria-labelledby="your-game-title">
-      <div><p class="eyebrow">YOUR GAME, YOUR WAY</p><h2 id="your-game-title">A little more freedom<br>at the board.</h2></div>
-      <div class="freedom-grid">
-        <article><span aria-hidden="true" class="freedom-icon">↺</span><h3>Room to experiment</h3><p>Adjust move variety and timing. Use takebacks, premoves, and flexible time controls to make practice your own.</p></article>
-        <article><span aria-hidden="true" class="freedom-icon">▦</span><h3>Beyond the screen</h3><p>Play on Chessnut Air, Go and Pro, or Square Off Grand Kingdom. Air and Go are fully tested; Grand Kingdom has passed user acceptance testing. Pro is supported but not fully tested. See the guide for operating limits.</p><a href="https://github.com/Dash1971/maia-chess-android/blob/main/docs/USER_GUIDE.md#chessnut-electronic-board-play">Board compatibility <span aria-hidden="true">↗</span></a></article>
-        <article><span aria-hidden="true" class="freedom-icon">あ</span><h3>Chess in your language</h3><p>Choose from ten interface languages, including English, Japanese, Chinese, Korean, Spanish, German, French, Russian, Hindi, and Brazilian Portuguese.</p></article>
-        <article><span aria-hidden="true" class="freedom-icon">&lt;/&gt;</span><h3>Free to make it yours</h3><p>Study the source, suggest an improvement, help translate, or build your own fork. Mobile Maia will always remain free and open source.</p></article>
-      </div>
-    </section>
-
-    <section class="download-section" id="download" aria-labelledby="download-title">
-      <div class="container">
-        <div class="download-heading"><div><p class="eyebrow">READY WHEN YOU ARE</p><h2 id="download-title">Your next game<br>starts here.</h2></div><p>Get Mobile Maia for Android.<br>No subscription. No sign-up.<br>Always free.</p></div>
-        <div class="download-grid">
-          <article class="download-card download-primary"><span class="download-label">STABLE · RECOMMENDED</span><h3>Get it on F-Droid.</h3><p>Install through the F-Droid client and receive update notifications.</p><a class="button" href="https://f-droid.org/packages/com.dash1971.maia_chess/">Open F-Droid <span aria-hidden="true">↗</span></a><p class="download-detail">F-Droid publishes updates after its separate reproducible-build process.</p></article>
-          <article class="download-card"><span class="download-label">STABLE · DIRECT DOWNLOAD</span><h3>Prefer the APK?</h3><p>Find the latest developer-signed release and its release notes on GitHub.</p><a class="button button-outline" href="https://github.com/Dash1971/maia-chess-android/releases/latest">Get it from GitHub <span aria-hidden="true">↗</span></a><p class="download-detail">Download the .apk file under Assets. Manual installs need manual updates.</p></article>
+        <div class="chart">
+          <h4>Resignations per eligible endgame turn</h4>
+          <div class="clock" role="group" aria-label="Time control" hidden>
+            <button data-new="10.57" data-continuing="4.03">All speeds</button>
+            <button data-new="6.67" data-continuing="3.01">Bullet</button>
+            <button data-new="11.89" data-continuing="4.48">Blitz</button>
+            <button data-new="11.24" data-continuing="3.96">Rapid</button>
+          </div>
+          <div aria-live="polite" aria-atomic="true">
+            <div class="charthead">Just fell behind <strong>10.57%</strong></div>
+            <div class="measure"><div style="--rate: 10.57"></div></div>
+            <div class="charthead">Already behind <strong>4.03%</strong></div>
+            <div class="measure"><div style="--rate: 4.03"></div></div>
+          </div>
         </div>
-        <div class="other-downloads"><p>Other ways to keep up to date</p><a href="https://github.com/Dash1971/maia-chess-android/blob/main/docs/USER_GUIDE.md#install-and-update-with-obtainium">Obtainium <span aria-hidden="true">↗</span></a><a href="https://zapstore.dev/apps/com.dash1971.maia_chess">Zapstore <span aria-hidden="true">↗</span></a></div>
-        <details class="install-help"><summary>New to installing apps outside an app store?</summary><div><p>For F-Droid, install the client from <a href="https://f-droid.org/">f-droid.org</a>, then search for Mobile Maia. For a direct install, open the GitHub release page, expand <strong>Assets</strong>, and download the APK on your Android device.</p><p>When you open the APK, Android may ask you to allow that browser or file manager to install unknown apps. Allow it for the app you used, confirm the installation, and you can turn that permission off again afterward. Keep the same distribution source for updates. See the <a href="https://github.com/Dash1971/maia-chess-android/blob/main/docs/USER_GUIDE.md#install-and-update-with-f-droid">installation guide</a> for more help.</p></div></details>
-        <aside class="preview-note"><span class="preview-dot" aria-hidden="true"></span><div><strong>Like trying what’s next?</strong><p>Mobile Maia Preview is the experimental, gold-icon app. It installs alongside Stable and may contain unfinished features.</p></div><a href="https://github.com/Dash1971/maia-chess-android-preview/releases">Explore Preview <span aria-hidden="true">↗</span></a></aside>
+      </article>
+      <div class="paperlist">
+        <a href="research/tempo/">How long would a human think?<span aria-hidden="true">→</span></a>
+        <a href="research/board-scanner/">From a photo to a position<span aria-hidden="true">→</span></a>
+        <a href="research/brilliant-moves/">Finding more brilliant moves<span aria-hidden="true">→</span></a>
+        <a href="research/choosing-maia-settings/">Choosing Maia settings<span aria-hidden="true">→</span></a>
       </div>
     </section>
 
-    <section class="section container faq-section" id="questions" aria-labelledby="questions-title">
-      <div><p class="eyebrow">A FEW THINGS TO KNOW</p><h2 id="questions-title">Good questions.</h2><p>Something else on your mind?<br><a href="https://github.com/Dash1971/maia-chess-android/issues">Ask on GitHub <span aria-hidden="true">↗</span></a></p></div>
-      <div class="faq-list">
-        <details><summary>Does it really work offline?</summary><p>Yes. The Maia-3 model and Stockfish are bundled with the app. After installation, you can play and analyse without an internet connection. There’s no account, cloud analysis, or daily game limit.</p></details>
-        <details><summary>Why is the download so large?</summary><p>The download is several hundred megabytes because the Maia model comes with it. That’s what lets your phone run Maia locally, without sending your positions to a server or downloading an engine later.</p></details>
-        <details><summary>Is Maia’s rating the same as my online rating?</summary><p>Think of the selected rating as a human-play setting, rather than a promise about competitive strength. Maia models human move choices at different ratings. Sampling settings, time controls, and the position can all affect how it plays. <a href="research/">Read the project’s research</a>.</p></details>
-        <details><summary>Will it come to Google Play or iPhone?</summary><p>There are no plans for an official Google Play release or iPhone app. Mobile Maia chooses open Android distribution in keeping with its software-freedom values. Independent forks are welcome under the applicable licences, with distinct branding. <a href="https://github.com/Dash1971/maia-chess-android/blob/main/docs/USER_GUIDE.md#availability-and-forks">Read the project’s position</a>.</p></details>
-        <details><summary>Is this the official Maia app?</summary><p>Mobile Maia is an independent community project, made by Maia fans. It uses Maia-3 from the University of Toronto’s Computational Social Science Lab, alongside Stockfish. It is not affiliated with or endorsed by those projects. <a href="about.html#credits">Meet the projects behind it</a>.</p></details>
-        <details><summary>How can I help?</summary><p>Try the app, report a reproducible bug, help translate, improve the documentation, or test Preview. Feature requests belong in the <a href="https://github.com/Dash1971/maia-chess-android-preview/issues">Preview issue tracker</a>; Stable bugs belong in the <a href="https://github.com/Dash1971/maia-chess-android/issues">Stable issue tracker</a>. Please search for existing reports first.</p></details>
+    <section id="community" class="people" aria-label="Community">
+      <div><h2>Community</h2><p>Mobile Maia is an independent project made by Maia fans. Bring a game, a question or an idea for the app.</p></div>
+      <div>
+        <a class="meet" href="https://mutechess.org/forum/mobile-maia">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9l-6 4zM7 8h10M7 12h6"/></svg>
+          <span><b>Mute Chess</b><small>Share games, compare Maia settings and help test Preview in the Mobile Maia forum.</small></span><i aria-hidden="true">↗</i>
+        </a>
+        <a class="meet" href="https://stacker.news/~chess">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2 4 14h7l-1 8 10-12h-7z"/></svg>
+          <span><b>Stacker News</b><small>Join the wider chess discussion in the ~chess territory, run by Mobile Maia’s developer, Dash.</small></span><i aria-hidden="true">↗</i>
+        </a>
+        <a class="meet" href="https://github.com/Dash1971/maia-chess-android">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="4" r="2.4"/><circle cx="18" cy="8" r="2.4"/><circle cx="6" cy="20" r="2.4"/><path d="M6 6.5v11M18 10.5c0 6-12 2.5-12 7"/></svg>
+          <span><b>GitHub</b><small>Read the source, report a bug, request a feature or contribute a translation.</small></span><i aria-hidden="true">↗</i>
+        </a>
       </div>
     </section>
 
-    <section class="closing container" id="community" aria-labelledby="closing-title">
-      <p class="eyebrow">A COMMUNITY PROJECT</p>
-      <h2 id="closing-title">Made for the love of the game.</h2>
-      <p>Share games, ask questions, and help test Preview in the Mobile Maia forum on Mute Chess.<br>Anyone can read the forum. Sign in with Nostr to post.<br>Dash, the developer of Mobile Maia, also runs the <a href="https://stacker.news/~chess">chess territory on Stacker News</a>.</p>
-      <a class="text-link" href="https://mutechess.org/forum/mobile-maia">Visit the Mobile Maia forum <span aria-hidden="true">↗</span></a>
+    <section id="questions" class="questions" aria-label="Help">
+      <div><h2>Questions</h2><a class="read" href="https://github.com/Dash1971/maia-chess-android/blob/main/docs/USER_GUIDE.md">User guide <span aria-hidden="true">↗</span></a></div>
+      <div class="answers">
+        <details>
+          <summary>How do I install Mobile Maia?</summary>
+          <p>We recommend <a href="https://f-droid.org/packages/com.dash1971.maia_chess/">F-Droid</a> for update notifications. For a manual install, download the APK under Assets on the <a href="https://github.com/Dash1971/maia-chess-android/releases/latest">latest Stable release</a>. Stick with the same source for updates.</p>
+        </details>
+        <details>
+          <summary>What’s different in the browser?</summary>
+          <p>The <a href="play/">browser app</a> uses the smaller Maia-3 5M model. It downloads the engine on first use and saves games in this browser. You can save it for offline play.</p>
+        </details>
+        <details>
+          <summary>Why is the Android download so large?</summary>
+          <p>It includes Maia-3 79M and Stockfish. Once installed, you can play and analyse games offline, with no account or daily limit.</p>
+        </details>
+        <details>
+          <summary>Which Maia rating should I choose?</summary>
+          <p>Start near your usual online rating and adjust from there. The 600–2600 setting models how players choose moves. Playing strength also depends on the clock and move variety. <a href="research/choosing-maia-settings/">Explore the settings guide</a>.</p>
+        </details>
+        <details>
+          <summary>Can I try upcoming features?</summary>
+          <p><a href="https://github.com/Dash1971/maia-chess-android-preview/releases">Mobile Maia Preview</a> is the experimental Android app with a gold icon. It installs alongside the blue Stable app. Some features are still in development.</p>
+        </details>
+      </div>
     </section>
   </main>
-  <footer class="container site-footer"><div><a class="brand" href="./"><img src="assets/icon.png" alt="" width="30" height="30"><span>Mobile Maia<span class="brand-dot">.</span></span></a><p>An independent community project.<br>By Maia fans, for Maia fans.</p></div><div class="footer-links"><a href="research/">Research</a><a href="https://mutechess.org/forum/mobile-maia">Community forum <span aria-hidden="true">↗</span></a><a href="https://github.com/Dash1971/maia-chess-android">App source <span aria-hidden="true">↗</span></a><a href="https://github.com/Dash1971/mobilemaia.org">Website source <span aria-hidden="true">↗</span></a><a href="about.html">Privacy &amp; credits</a><a href="https://github.com/Dash1971/maia-chess-android/releases">Release notes</a></div><p class="footer-small">© 2026 Mobile Maia contributors · AGPL-3.0-only<br>Built for the open web. No added analytics or tracking.</p></footer>
-  <dialog class="image-dialog" id="image-dialog" aria-label="Enlarged app screenshot"><button type="button" class="dialog-close" aria-label="Close enlarged screenshot">Close <span aria-hidden="true">×</span></button><img src="assets/analysis.png" alt=""></dialog>
+  <footer class="footer">
+    <div class="footlinks">
+      <div><div class="wordmark"><img src="assets/icon.png" width="38" height="38" alt="">Mobile Maia</div><p>Free and open source. No ads or tracking.</p></div>
+      <div class="access">
+        <div class="actions">
+          <a class="fd" href="https://f-droid.org/packages/com.dash1971.maia_chess/"><img src="assets/get-it-on.svg" width="646" height="250" alt="Get it on F-Droid"></a>
+          <a class="web" href="play/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9h20M5 6.6h1m2 0h1"/></svg>Try in browser</a>
+        </div>
+      </div>
+    </div>
+    <div class="credit">
+      <span>© Mobile Maia contributors · AGPL-3.0-only</span>
+      <a href="https://github.com/Dash1971/maia-chess-android/releases">Release notes</a>
+      <a href="https://github.com/Dash1971/mobilemaia.org">Website source</a>
+      <a href="about.html">Privacy &amp; credits</a>
+    </div>
+  </footer>
 </body>
 </html>

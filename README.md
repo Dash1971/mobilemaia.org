@@ -245,18 +245,20 @@ or shared Stable/Preview build helper changes; no companion app port applies.
 
 ### App and screenshot sources
 
-App claims and links were checked against Stable source commit
-`cd2551f70f9dde903d4bf543c7ea309beecee58f` and the published Stable `v2.4.0`
-release on 2026-10-24 (Asia/Tokyo). See [asset provenance](ASSETS.md).
-Screenshots illustrate several released versions; they are not new captures
-or release verification. Stable and Preview remain separate.
+The homepage gallery uses the [Stable 2.8 store screenshots](https://github.com/Dash1971/maia-chess-android/blob/696ade1f61c58e228ad8d079f9174b59d740bf81/docs/screenshots/20261212_stable_2_8_gallery.md).
+See [asset provenance](ASSETS.md) for the illustrative inputs, original sources
+and F-Droid badge licence. Keep Stable and Preview separate. The homepage uses
+`site/home.css` so changes leave the shared stylesheet and PWA shell intact.
+When updating the research highlight, compare each speed and both endgame
+percentages with [the resignation report](site/research/resignation/index.html).
+The links, gallery originals, all-speeds results and FAQ work without JavaScript.
 
 Download links point to official distribution pages, not hardcoded APK versions.
 Keep the homepage concise; detailed features and current release notes live in
 the application repositories. The [Mobile Maia forum on Mute Chess](https://mutechess.org/forum/mobile-maia)
 is the community home for questions, game discussions and Preview testing.
 Discussions are publicly readable; posting uses a Nostr identity on Mute Chess.
-The homepage community section and footer link directly to the Mobile Maia
+The homepage community section and header link directly to the Mobile Maia
 category. GitHub issues remain the place for tracked bugs and feature requests.
 
 ## Licence
